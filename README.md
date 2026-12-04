@@ -1,6 +1,6 @@
 # LingoHub CLI
 
-`lingohub` is the command-line client, terminal dashboard and MCP server for the
+`lingohub` is the command-line client and terminal dashboard for the
 [LingoHub](https://lingohub.com) API V2 (public beta). It uses a bundled V2 OpenAPI
 contract and needs no separate SDK.
 
@@ -43,8 +43,8 @@ binary and leaves PATH alone. A Homebrew installation is pointed to `brew upgrad
 
 At most once a day, an interactive command that calls the API prints one line on stderr when a
 newer release exists. The lookup runs alongside the command and never delays it. There is no
-notice with `--json`, when `CI` is set, for offline commands, `login` and `logout`, in the
-dashboard or in the MCP server; set `LINGOHUB_NO_UPDATE_CHECK=1` to turn it off. The lookup is an unauthenticated
+notice with `--json`, when `CI` is set, for offline commands, `login` and `logout`, or in the
+dashboard; set `LINGOHUB_NO_UPDATE_CHECK=1` to turn it off. The lookup is an unauthenticated
 request to the GitHub releases API: the LingoHub API key is never sent to it.
 
 ## Build from source
@@ -125,7 +125,7 @@ the dashboard and prompts if the key is missing.
 | `api download-export EXPORT_ID` | Download a completed export archive |
 | `api download-export-entry EXPORT_ID ENTRY_ID` | Download one successful export entry |
 | `api download-distribution-release RELEASE_ID` | Download a distribution release archive |
-| `api mcp-tools`, `api mcp-serve` | Inspect tool schemas offline or serve MCP over stdio |
+| `api mcp-tools` | Print operation input schemas offline as MCP tool descriptors |
 | `tui` | Browse workspace, stacks and projects interactively |
 | `completion [SHELL]` | Generate completion; defaults to Bash |
 | `upgrade [--check]` | Upgrade to the latest release, or only report it |
@@ -208,31 +208,22 @@ never forward the API token, follow redirects or overwrite an existing destinati
 Use `--max-bytes` to bound downloads and `--max-pages` for export-entry lookup.
 On an expired link, rerun to fetch fresh metadata.
 
-## MCP
+## Operation schemas
 
 ```sh
 lingohub api mcp-tools
 lingohub api mcp-tools --operation getProject --operation updateProjectSettings
 lingohub api mcp-tools --tag 'Project Settings'
-lingohub api mcp-serve
 ```
 
-The default is a small read-only discovery preset. Select operations or tags, or
-use `--all` to expose all supported JSON operations, including mutations. The
-catalog reports multipart operations as unsupported; use CLI upload commands for
-those. Tool schemas carry typed path/query/body/header inputs and local schema
-definitions. `api mcp-tools` only prints descriptors; `api mcp-serve` starts the
-stdio server. Supply credentials in the MCP host's environment:
+`api mcp-tools` prints the input schemas of operations as MCP tool descriptors (JSON Schema
+2020-12), offline and without a key. The default is a small read-only discovery preset. Select
+operations or tags, or use `--all` for every supported JSON operation. Multipart operations are
+reported as unsupported; use the upload commands for those.
 
-```json
-{"mcpServers":{"lingohub":{"command":"lingohub","args":["api","mcp-serve","--tag","Git Integrations"]}}}
-```
-
-Tool arguments cannot change the API origin or credential. Only `If-Match` and
-`Idempotency-Key` headers are accepted. Each tool call sends one API request and
-returns status, selected headers and the full body. Partial translation
-outcomes, malformed batch results and API failures set `isError`. Poll jobs explicitly. Selected tools
-remain subject to the API key's current permissions.
+The CLI has no MCP server. An AI agent that can run commands uses the CLI directly:
+`api operations` to find an operation, `api mcp-tools --operation` to read its input and
+`api call` to send it.
 
 ## Request boundaries
 

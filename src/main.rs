@@ -169,20 +169,6 @@ async fn run(command: Option<Commands>, cli: &Cli, key_override: Option<KeyOverr
         Commands::StyleGuide { action } => cli::resource::run(&client, "style-guides", action, cli).await,
         Commands::Api { action } => {
             let (method, path, query) = match action {
-                ApiAction::McpServe {
-                    all,
-                    operations,
-                    tags,
-                } => {
-                    if cli.file.is_some()
-                        || !cli.fields.is_empty()
-                        || cli.if_match.is_some()
-                        || cli.idempotency_key.is_some()
-                    {
-                        return Err(Error::Input("MCP receives bodies and conditional headers in tool arguments; global request flags are not supported".into()));
-                    }
-                    return cli::mcp_server::serve(client, all, &operations, &tags).await;
-                }
                 ApiAction::Request { method, path, query } => (method, path, query),
                 ApiAction::Call {
                     operation,

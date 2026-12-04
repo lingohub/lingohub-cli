@@ -7662,364 +7662,6 @@ fn git_connection_creation_and_branch_disconnect_use_updated_contract() {
     assert!(requests[0].to_lowercase().contains("if-match: \"binding\""));
 }
 
-struct McpProcess {
-    child: std::process::Child,
-    replies: std::sync::mpsc::Receiver<String>,
-    directory: std::path::PathBuf,
-    next_id: u64,
-    errors: Option<thread::JoinHandle<Vec<u8>>>,
-}
-impl McpProcess {
-    fn new(origin: &str, selectors: &[&str]) -> Self {
-        use std::io::BufRead;
-        let directory = std::env::temp_dir().join(format!(
-            "lh-mcp-test-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        std::fs::create_dir_all(&directory).unwrap();
-        let mut command = Command::new(env!("CARGO_BIN_EXE_lingohub"));
-        command
-            .env_clear()
-            .current_dir(&directory)
-            .env("LINGOHUB_API_KEY", "test-secret-do-not-print")
-            .args(["--base-url", origin, "--color", "never", "api", "mcp-serve"])
-            .args(selectors)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
-        #[cfg(windows)]
-        command.env("SystemRoot", std::env::var_os("SystemRoot").unwrap());
-        let mut child = command.spawn().unwrap();
-        let stdout = child.stdout.take().unwrap();
-        let mut stderr = child.stderr.take().unwrap();
-        let errors = thread::spawn(move || {
-            let mut captured = Vec::new();
-            stderr.read_to_end(&mut captured).unwrap();
-            captured
-        });
-        let (sender, replies) = std::sync::mpsc::channel();
-        thread::spawn(move || {
-            for line in std::io::BufReader::new(stdout).lines() {
-                if sender.send(line.unwrap()).is_err() {
-                    break;
-                }
-            }
-        });
-        let mut process = Self {
-            child,
-            replies,
-            directory,
-            next_id: 1,
-            errors: Some(errors),
-        };
-        let reply = process.call("initialize", json!({"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"integration-test","version":"1"}}));
-        assert_eq!(reply["result"]["serverInfo"]["name"], "lingohub-cli", "{reply}");
-        process.send(json!({"jsonrpc":"2.0","method":"notifications/initialized"}));
-        process
-    }
-    fn send(&mut self, value: Value) {
-        writeln!(self.child.stdin.as_mut().unwrap(), "{value}").unwrap();
-    }
-    fn call(&mut self, method: &str, params: Value) -> Value {
-        let id = self.next_id;
-        self.next_id += 1;
-        self.send(json!({"jsonrpc":"2.0","id":id,"method":method,"params":params}));
-        let line = self
-            .replies
-            .recv_timeout(Duration::from_secs(15))
-            .expect("MCP response within deadline");
-        assert!(!line.contains("test-secret-do-not-print"));
-        let response: Value = serde_json::from_str(&line).expect("stdout contains only protocol JSON");
-        assert_eq!(response["id"], id, "{response}");
-        response
-    }
-}
-impl Drop for McpProcess {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-        let errors = self.errors.take().unwrap().join().unwrap();
-        if !thread::panicking() {
-            assert!(!String::from_utf8_lossy(&errors).contains("test-secret-do-not-print"));
-        }
-        let _ = std::fs::remove_dir_all(&self.directory);
-    }
-}
-
-#[test]
-fn mcp_stdio_negotiates_calls_read_tools_and_rejects_unselected_mutations() {
-    let body = json!({"object_type":"WORKSPACE","id":"space_id","name":"Grüße 日本語"});
-    let stub = Stub::new(vec![response(
-        "200 OK",
-        body.clone(),
-        "ETag: \"version\"\r\nX-Request-Id: req-mcp\r\n",
-    )]);
-    let mut mcp = McpProcess::new(&stub.origin, &[]);
-    let catalog = mcp.call("tools/list", json!({}));
-    let tools = catalog["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 8);
-    assert!(
-        tools
-            .iter()
-            .all(|tool| tool["annotations"]["readOnlyHint"] == true)
-    );
-    let name = tools
-        .iter()
-        .find(|tool| tool["_meta"]["lingohub/operationId"] == "getWorkspace")
-        .unwrap()["name"]
-        .as_str()
-        .unwrap();
-    let result = mcp.call("tools/call", json!({"name":name,"arguments":{}}));
-    assert_eq!(result["result"]["isError"], false);
-    assert_eq!(result["result"]["structuredContent"]["body"], body);
-    assert_eq!(
-        result["result"]["structuredContent"]["headers"]["etag"],
-        "\"version\""
-    );
-    assert!(
-        mcp.call(
-            "tools/call",
-            json!({"name":"projects.deleteProject","arguments":{}})
-        )
-        .get("error")
-        .is_some()
-    );
-    let requests = stub.finish();
-    assert_eq!(requests.len(), 1);
-    assert!(requests[0].starts_with("GET /v2/workspace "));
-}
-
-#[test]
-fn mcp_stdio_preserves_mutation_condition_and_problem_without_retry() {
-    let problem = json!({"status":412,"code":"precondition_failed","request_id":"mcp-write"});
-    let stub = Stub::new(vec![response(
-        "412 Precondition Failed",
-        problem.clone(),
-        "X-Request-Id: mcp-write\r\n",
-    )]);
-    let mut mcp = McpProcess::new(&stub.origin, &["--operation", "updateProjectGitIntegration"]);
-    let catalog = mcp.call("tools/list", json!({}));
-    let name = catalog["result"]["tools"][0]["name"].as_str().unwrap();
-    let input = json!({"sync":{"import_mode":"NONE","export_mode":"NONE"}});
-    let result = mcp.call("tools/call", json!({"name":name,"arguments":{"path":{"projectId":"pr_id"},"body":input,"headers":{"If-Match":"\"stale\""}}}));
-    assert_eq!(result["result"]["isError"], true);
-    assert_eq!(result["result"]["structuredContent"]["problem"], problem);
-    let requests = stub.finish();
-    assert_eq!(requests.len(), 1);
-    assert!(requests[0].starts_with("PATCH /v2/projects/pr_id/integrations/git "));
-    assert!(requests[0].to_lowercase().contains("if-match: \"stale\""));
-    let payload = requests[0].split_once("\r\n\r\n").unwrap().1;
-    assert_eq!(serde_json::from_str::<Value>(payload).unwrap(), input);
-}
-
-#[test]
-fn mcp_stdio_retains_partial_translation_results_and_marks_them_incomplete() {
-    let body = json!({"object_type":"LINA_TRANSLATE_RESULT","status":"PARTIALLY_SUCCEEDED","failure":"PROVIDER_UNAVAILABLE", "results":[{"text":"Hallo","is_translated":true},{"text":null,"is_translated":false}]});
-    let stub = Stub::new(vec![response("200 OK", body.clone(), "")]);
-    let mut mcp = McpProcess::new(&stub.origin, &["--operation", "translateLina"]);
-    let catalog = mcp.call("tools/list", json!({}));
-    let name = catalog["result"]["tools"][0]["name"].as_str().unwrap();
-    let result = mcp.call("tools/call", json!({"name":name,"arguments":{"path":{"linaId":"lina_id"},"body":{"source_language_code":"en","target_language_code":"de","texts":["Hello","World"]}}}));
-    assert_eq!(result["result"]["isError"], true, "{result}");
-    assert_eq!(result["result"]["structuredContent"]["body"], body);
-    assert_eq!(
-        result["result"]["structuredContent"]["outcome_error"]["error"],
-        "translation_incomplete"
-    );
-    assert_eq!(stub.finish().len(), 1);
-}
-
-#[test]
-fn mcp_stdio_sends_array_query_parameters_as_one_comma_separated_value() {
-    for (operation, path, target) in [
-        (
-            "getSegment",
-            json!({"segmentId":"seg_id"}),
-            "GET /v2/segments/seg_id?",
-        ),
-        (
-            "listSegments",
-            json!({"branchId":"prb_id"}),
-            "GET /v2/branches/prb_id/segments?",
-        ),
-    ] {
-        let stub = Stub::new(vec![response("200 OK", json!({"object_type":"SEGMENT"}), "")]);
-        let mut mcp = McpProcess::new(&stub.origin, &["--operation", operation]);
-        let catalog = mcp.call("tools/list", json!({}));
-        let tool = &catalog["result"]["tools"][0];
-        assert_eq!(
-            tool["inputSchema"]["properties"]["query"]["properties"]["language_codes"]["type"],
-            "array"
-        );
-        let name = tool["name"].as_str().unwrap();
-        let result = mcp.call(
-            "tools/call",
-            json!({"name":name,"arguments":{"path":path,"query":{"language_codes":["de","fr-CA"]}}}),
-        );
-        assert_eq!(result["result"]["isError"], false, "{result}");
-        let requests = stub.finish();
-        assert_eq!(requests.len(), 1);
-        let line = requests[0].lines().next().unwrap().replace("%2C", ",");
-        assert!(line.starts_with(target), "{line}");
-        assert!(line.contains("language_codes=de,fr-CA "), "{line}");
-    }
-}
-
-#[test]
-fn mcp_stdio_keeps_json_query_content_encoded_and_refuses_commas_inside_list_items() {
-    let stub = Stub::new(vec![response(
-        "200 OK",
-        json!({"object_type":"LIST","data":[],"has_more":false}),
-        "",
-    )]);
-    let mut mcp = McpProcess::new(&stub.origin, &["--operation", "listSegments"]);
-    let catalog = mcp.call("tools/list", json!({}));
-    let name = catalog["result"]["tools"][0]["name"].as_str().unwrap();
-    let refused = mcp.call(
-        "tools/call",
-        json!({"name":name,"arguments":{"path":{"branchId":"prb_id"},"query":{"language_codes":["de,fr"]}}}),
-    );
-    assert_eq!(refused["result"]["isError"], true, "{refused}");
-    assert!(
-        refused["result"]["structuredContent"]["error"]
-            .as_str()
-            .unwrap()
-            .contains("query.language_codes must list plain values without commas"),
-        "{refused}"
-    );
-    let filter = json!({"where":{"_and":[{"segment[label_ids]":{"_in":["lab_1","lab_2"]}}]}});
-    let result = mcp.call(
-        "tools/call",
-        json!({"name":name,"arguments":{"path":{"branchId":"prb_id"},"query":{"filter":filter,"limit":2}}}),
-    );
-    assert_eq!(result["result"]["isError"], false, "{result}");
-    let requests = stub.finish();
-    assert_eq!(requests.len(), 1, "the refused call must not reach the API");
-    let line = requests[0].lines().next().unwrap();
-    let target = line.split(' ').nth(1).unwrap();
-    let url = reqwest::Url::parse(&format!("http://localhost{target}")).unwrap();
-    let value = |name: &str| {
-        url.query_pairs()
-            .find(|(key, _)| key == name)
-            .map(|(_, value)| value.into_owned())
-    };
-    assert_eq!(value("limit").as_deref(), Some("2"), "{line}");
-    let sent = &value("filter").unwrap();
-    assert_eq!(serde_json::from_str::<Value>(sent).unwrap(), filter);
-}
-
-#[test]
-fn mcp_stdio_reports_batch_outcomes_and_keeps_the_body_of_a_malformed_one() {
-    let keys = json!({"items":[{"key":"a"},{"key":"b"}]});
-    let segments = json!({"items":[{"segment_id":"seg_1"},{"segment_id":"seg_2"}]});
-    let key = |id: &str| json!({"object_type":"KEY","id":id});
-    let segment = |id: &str| json!({"object_type":"SEGMENT","id":id});
-    for (operation, path, input, status, data, malformed) in [
-        (
-            "createKeysBulk",
-            json!({"resourceId":"rc_id"}),
-            keys.clone(),
-            "201 Created",
-            vec![key("key_1"), key("key_2")],
-            false,
-        ),
-        (
-            "createKeysBulk",
-            json!({"resourceId":"rc_id"}),
-            keys.clone(),
-            "201 Created",
-            vec![key("key_1")],
-            true,
-        ),
-        (
-            "updateSegmentsBulk",
-            json!({"branchId":"prb_id"}),
-            segments.clone(),
-            "200 OK",
-            vec![segment("seg_1"), segment("seg_2")],
-            false,
-        ),
-        (
-            "updateSegmentsBulk",
-            json!({"branchId":"prb_id"}),
-            segments.clone(),
-            "200 OK",
-            vec![segment("seg_2"), segment("seg_1")],
-            true,
-        ),
-        (
-            "transitionSegmentsBulk",
-            json!({"branchId":"prb_id"}),
-            segments.clone(),
-            "200 OK",
-            vec![segment("seg_1"), key("seg_2")],
-            true,
-        ),
-    ] {
-        let body = json!({"object_type":"LIST","data":data});
-        let stub = Stub::new(vec![response(status, body.clone(), "")]);
-        let mut mcp = McpProcess::new(&stub.origin, &["--operation", operation]);
-        let catalog = mcp.call("tools/list", json!({}));
-        let name = catalog["result"]["tools"][0]["name"].as_str().unwrap();
-        let result = mcp.call("tools/call", json!({"name":name,"arguments":{"path":path,"body":input,"headers":{"Idempotency-Key":"batch-1"}}}));
-        let content = &result["result"]["structuredContent"];
-        assert_eq!(result["result"]["isError"], malformed, "{operation}: {result}");
-        assert_eq!(content["body"], body, "{operation}");
-        if malformed {
-            assert!(
-                content["outcome_error"]["error"]
-                    .as_str()
-                    .unwrap()
-                    .starts_with("Malformed bulk result"),
-                "{operation}: {result}"
-            );
-        } else {
-            assert!(content.get("outcome_error").is_none(), "{operation}: {result}");
-        }
-        let requests = stub.finish();
-        assert_eq!(requests.len(), 1, "{operation} must not be retried");
-        assert!(requests[0].to_lowercase().contains("idempotency-key: batch-1"));
-    }
-}
-
-#[test]
-fn mcp_stdio_pages_the_selected_catalog_and_rejects_unknown_argument_groups() {
-    let mut mcp = McpProcess::new("http://127.0.0.1:1", &["--all"]);
-    let mut names = std::collections::BTreeSet::new();
-    let mut cursor = Value::Null;
-    loop {
-        let result = mcp.call(
-            "tools/list",
-            if cursor.is_null() {
-                json!({})
-            } else {
-                json!({"cursor":cursor})
-            },
-        );
-        for tool in result["result"]["tools"].as_array().unwrap() {
-            assert!(names.insert(tool["name"].as_str().unwrap().to_owned()));
-        }
-        cursor = result["result"].get("nextCursor").cloned().unwrap_or(Value::Null);
-        if cursor.is_null() {
-            break;
-        }
-    }
-    assert_eq!(names.len(), 245);
-    assert!(
-        mcp.call("tools/list", json!({"cursor":"invalid"}))
-            .get("error")
-            .is_some()
-    );
-    let workspace_tool = names.iter().find(|name| name.ends_with(".getWorkspace")).unwrap();
-    let result = mcp.call(
-        "tools/call",
-        json!({"name":workspace_tool,"arguments":{"base_url":"https://elsewhere.test"}}),
-    );
-    assert_eq!(result["result"]["isError"], true, "{result}");
-    assert!(result.to_string().contains("Unknown tool argument"), "{result}");
-}
-
 #[test]
 fn content_provider_calls_preserve_selections_job_locations_and_conditions() {
     for (provider, slug) in [
@@ -8069,49 +7711,6 @@ fn content_provider_calls_preserve_selections_job_locations_and_conditions() {
             input
         );
     }
-}
-
-#[test]
-fn content_selection_mcp_preserves_updated_integration_and_stale_write_error() {
-    let body = json!({"object_type":"PROJECT_STORYBLOK_INTEGRATION", "id":"pr_example", "path_filters":[], "connection_status":"CONNECTED"});
-    let problem = json!({"status":412, "code":"precondition_failed", "request_id":"content-selection"});
-    let stub = Stub::new(vec![
-        response("200 OK", body.clone(), "ETag: \"selection-after\"\r\n"),
-        response("412 Precondition Failed", problem.clone(), ""),
-    ]);
-    let mut mcp = McpProcess::new(
-        &stub.origin,
-        &["--operation", "updateProjectStoryblokIntegration"],
-    );
-    let catalog = mcp.call("tools/list", json!({}));
-    let tool = &catalog["result"]["tools"][0];
-    assert_eq!(
-        tool["inputSchema"]["$defs"]["UpdateContentIntegration"]["properties"]["path_filters"]["type"],
-        "array"
-    );
-    let arguments = json!({"path":{"projectId":"pr_example"},"body":{"path_filters":[]},"headers":{"If-Match":"\"selection-before\""}});
-    let updated = mcp.call("tools/call", json!({"name":tool["name"], "arguments":arguments}));
-    assert_eq!(updated["result"]["isError"], false);
-    assert_eq!(updated["result"]["structuredContent"]["body"], body);
-    assert_eq!(
-        updated["result"]["structuredContent"]["headers"]["etag"],
-        "\"selection-after\""
-    );
-    let stale = mcp.call("tools/call", json!({"name":tool["name"], "arguments":arguments}));
-    assert_eq!(stale["result"]["isError"], true);
-    assert_eq!(stale["result"]["structuredContent"]["problem"], problem);
-    let requests = stub.finish();
-    assert_eq!(requests.len(), 2);
-    assert!(requests[0].starts_with("PATCH /v2/projects/pr_example/integrations/storyblok "));
-    assert!(
-        requests[0]
-            .to_lowercase()
-            .contains("if-match: \"selection-before\"")
-    );
-    assert_eq!(
-        serde_json::from_str::<Value>(requests[0].split_once("\r\n\r\n").unwrap().1).unwrap(),
-        json!({"path_filters":[]})
-    );
 }
 
 #[test]
@@ -9010,35 +8609,32 @@ fn all_pages_stops_endless_distinct_cursors_at_the_page_bound() {
 }
 
 #[test]
-fn mcp_pixel_bounds_stay_inclusive_integers_in_offline_and_stdio_highlight_tools() {
+fn mcp_pixel_bounds_stay_inclusive_integers_in_the_offline_highlight_tool() {
     let operation = "attachContextImage";
     let catalog = success(&command(
         "http://127.0.0.1:1",
         &["api", "mcp-tools", "--operation", operation],
         None,
     ));
-    let mut mcp = McpProcess::new("http://127.0.0.1:1", &["--operation", operation]);
-    let reply = mcp.call("tools/list", json!({}));
-    for tool in [&catalog["tools"][0], &reply["result"]["tools"][0]] {
-        let definitions = &tool["inputSchema"]["$defs"];
-        let fields = &definitions["ContextImageHighlightBox"]["properties"];
-        for (field, minimum) in [("left", 0), ("top", 0), ("width", 1), ("height", 1)] {
-            assert_eq!(fields[field]["type"], "integer");
-            assert_eq!(fields[field]["minimum"], json!(minimum));
-            assert!(fields[field].get("exclusiveMinimum").is_none());
-            assert!(fields[field].get("maximum").is_none());
-            assert!(fields[field].get("exclusiveMaximum").is_none());
-        }
-        // OpenAPI 3.1 null unions reach the tool schema unchanged.
-        assert_eq!(
-            definitions["AttachContextImageSegment"]["properties"]["highlight_boxes"]["type"],
-            json!(["array", "null"])
-        );
-        assert_eq!(
-            definitions["AttachContextImageSegment"]["properties"]["highlight_boxes"]["items"]["$ref"],
-            "#/$defs/ContextImageHighlightBox"
-        );
+    let tool = &catalog["tools"][0];
+    let definitions = &tool["inputSchema"]["$defs"];
+    let fields = &definitions["ContextImageHighlightBox"]["properties"];
+    for (field, minimum) in [("left", 0), ("top", 0), ("width", 1), ("height", 1)] {
+        assert_eq!(fields[field]["type"], "integer");
+        assert_eq!(fields[field]["minimum"], json!(minimum));
+        assert!(fields[field].get("exclusiveMinimum").is_none());
+        assert!(fields[field].get("maximum").is_none());
+        assert!(fields[field].get("exclusiveMaximum").is_none());
     }
+    // OpenAPI 3.1 null unions reach the tool schema unchanged.
+    assert_eq!(
+        definitions["AttachContextImageSegment"]["properties"]["highlight_boxes"]["type"],
+        json!(["array", "null"])
+    );
+    assert_eq!(
+        definitions["AttachContextImageSegment"]["properties"]["highlight_boxes"]["items"]["$ref"],
+        "#/$defs/ContextImageHighlightBox"
+    );
 }
 
 #[test]

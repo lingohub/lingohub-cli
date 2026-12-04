@@ -623,18 +623,15 @@ pub fn notice(current: &Version, latest: &Version, installation: &Installation) 
     })
 }
 
-/// Commands that contact the API anyway. Offline commands, the dashboard and the MCP
-/// stdio server never look up releases.
+/// Commands that contact the API anyway. Offline commands and the dashboard never look up
+/// releases.
 fn calls_api(command: &Commands) -> bool {
     match command {
         Commands::Workspace
         | Commands::Stack { .. }
         | Commands::Project { .. }
         | Commands::StyleGuide { .. } => true,
-        Commands::Api { action } => !matches!(
-            action,
-            ApiAction::Operations | ApiAction::McpTools { .. } | ApiAction::McpServe { .. }
-        ),
+        Commands::Api { action } => !matches!(action, ApiAction::Operations | ApiAction::McpTools { .. }),
         Commands::Login { .. }
         | Commands::Logout
         | Commands::Tui
