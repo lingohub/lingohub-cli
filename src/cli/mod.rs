@@ -11,5 +11,3 @@ pub mod resource;
 pub mod upgrade;
 pub mod upload;
 pub mod wait;
-
-pub mod mcp_server;

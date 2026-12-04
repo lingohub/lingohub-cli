@@ -134,19 +134,9 @@ pub enum ResourceAction {
 pub enum ApiAction {
     /// List published operations; this inventory does not imply workflow verification.
     Operations,
-    /// Preview generated MCP tools offline; defaults to a small read-only discovery preset.
+    /// Print the input schemas of operations offline as MCP tool descriptors; defaults to a small read-only discovery preset.
     McpTools {
         /// Include all JSON operations; unsupported multipart adapters are reported separately.
-        #[arg(long, conflicts_with_all = ["operations", "tags"])]
-        all: bool,
-        #[arg(long = "operation")]
-        operations: Vec<String>,
-        #[arg(long = "tag")]
-        tags: Vec<String>,
-    },
-    /// Serve MCP over stdin/stdout using the selected V2 tools (read-only discovery by default).
-    McpServe {
-        /// Expose all supported JSON operations, including mutations.
         #[arg(long, conflicts_with_all = ["operations", "tags"])]
         all: bool,
         #[arg(long = "operation")]

@@ -134,8 +134,8 @@ pub fn print_expected_response(
     validate_expected_body(response.body.as_ref(), expected, input)
 }
 
-/// Check outcomes independently of output so CLI and MCP report the same result problems.
-pub fn validate_expected_body(
+/// Check outcomes independently of output, so a result problem is reported in every output mode.
+fn validate_expected_body(
     body: Option<&Value>,
     expected: Option<ExpectedResponse>,
     input: Option<&Value>,

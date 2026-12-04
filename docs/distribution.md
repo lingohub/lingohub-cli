@@ -91,7 +91,7 @@ At most once a day, an interactive command that calls the API looks up the lates
 the background and prints one line on stderr when a newer one exists. The lookup never delays
 the command: if it has not finished when the command ends, it is dropped and tried again with
 the next command. It is skipped for `--json`, when stderr is not a terminal, when `CI` is set,
-for offline commands, the dashboard, the MCP server, and when `LINGOHUB_NO_UPDATE_CHECK` is
+for offline commands, the dashboard, and when `LINGOHUB_NO_UPDATE_CHECK` is
 set. The time of the last lookup is stored in `~/Library/Caches/lingohub/update-check`
 (macOS), `$XDG_CACHE_HOME/lingohub/update-check` or `~/.cache/lingohub/update-check` (Linux)
 and `%LOCALAPPDATA%\lingohub\update-check` (Windows).
