@@ -2,7 +2,7 @@
 
 All notable changes to the LingoHub CLI. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 0.4.0 - 2026-12-04
 
 - The MCP server is gone: `lingohub api mcp-serve` no longer exists. AI agents that can run
   commands use the CLI directly (`api operations`, `api mcp-tools --operation`, `api call`).
