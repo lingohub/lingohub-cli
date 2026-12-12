@@ -25,9 +25,21 @@ def has_interpreter(data):
     return any(struct.unpack_from("<I", data, offset + index * size)[0] == PT_INTERP for index in range(count))
 
 
-def operation_count():
+def check_operations(rows):
+    """Verify that the executable can address every bundled operation at its declared route."""
     spec = json.loads((ROOT / "contract/v2.json").read_bytes())
-    return sum("operationId" in operation for item in spec["paths"].values() for operation in item.values() if isinstance(operation, dict))
+    expected = {
+        (operation["operationId"], method.upper(), path)
+        for path, item in spec["paths"].items()
+        for method, operation in item.items()
+        if isinstance(operation, dict) and "operationId" in operation
+    }
+    try:
+        actual = {(row["operation_id"], row["method"], row["path"]) for row in rows}
+    except (KeyError, TypeError) as error:
+        raise ValueError("Invalid executable operation inventory") from error
+    if actual != expected or len(rows) != len(expected):
+        raise ValueError("Executable operation inventory differs from the bundled contract")
 
 
 def smoke(binary, static):
@@ -41,8 +53,7 @@ def smoke(binary, static):
             raise ValueError("Executable version differs from the Cargo package version")
         run("--help")
         run("upgrade", "--help")
-        if len(json.loads(run("api", "operations"))) != operation_count():
-            raise ValueError("Executable operation inventory differs from the bundled contract")
+        check_operations(json.loads(run("api", "operations")))
     if static and has_interpreter(binary.read_bytes()):
         raise ValueError("Linux release binaries must be statically linked")
 

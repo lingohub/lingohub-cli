@@ -1,6 +1,7 @@
 # Copyright (c) 2026 lingohub GmbH and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 import importlib.util
+import json
 from pathlib import Path
 import struct
 import unittest
@@ -28,8 +29,21 @@ class SmokeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             smoke.has_interpreter(b"\xcf\xfa\xed\xfe" + bytes(60))
 
-    def test_the_bundled_contract_has_operations(self):
-        self.assertGreater(smoke.operation_count(), 0)
+    def test_offline_inventory_must_match_the_bundled_routes(self):
+        spec = json.loads((smoke.ROOT / "contract/v2.json").read_bytes())
+        rows = [
+            {"operation_id": operation["operationId"], "method": method.upper(), "path": path}
+            for path, item in spec["paths"].items()
+            for method, operation in item.items()
+            if isinstance(operation, dict) and "operationId" in operation
+        ]
+        self.assertTrue(rows)
+        smoke.check_operations(list(reversed(rows)))
+        for field in ("operation_id", "method", "path"):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "differs"):
+                smoke.check_operations([{**rows[0], field: "changed"}, *rows[1:]])
+        with self.assertRaisesRegex(ValueError, "differs"):
+            smoke.check_operations([*rows, rows[0]])
 
 
 if __name__ == "__main__":
