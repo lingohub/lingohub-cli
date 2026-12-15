@@ -9,8 +9,12 @@ All notable changes to the LingoHub CLI. Versions follow [semantic versioning](h
   `api mcp-tools` stays and still prints operation input schemas offline
 - The bundled API V2 contract matches the deployed API again (253 operations). API V2 is in
   beta and this sync removes fields:
-  - Quick Translations: `listQuickTranslations`, `getQuickTranslation` and
-    `getQuickTranslationFormats` work with `api call`. The CLI cannot start one yet:
+  - `translateLina` keeps the texts and their translations for 30 days as a Quick Translation in
+    the workspace's history (it stored nothing before), takes up to 50 texts instead of 10 and
+    needs the workspace-level Quick Translation write permission instead of AI translation
+    management
+  - Quick Translations of files: `listQuickTranslations`, `getQuickTranslation` and
+    `getQuickTranslationFormats` work with `api call`. The CLI cannot start one of files yet:
     `createQuickTranslation` and `estimateQuickTranslation` take several `file` parts, and
     `api upload` sends one. Nor can it download a translated file:
     `getQuickTranslationOutputContent` answers with a redirect, which the CLI does not follow
@@ -22,8 +26,8 @@ All notable changes to the LingoHub CLI. Versions follow [semantic versioning](h
     conditions with `status`), react to the `TEXT_STATUS_CHANGED` trigger and use the `IS_URL`
     and `IS_ONLY_PLACEHOLDERS` match modes
   - LINA's quality rules have a `script` rule (a translation without a letter of its language's
-    script), a style guide's language rules a `script` setting for languages written in more
-    than one script, and `translateLina` takes up to 50 texts instead of 10
+    script), and a style guide's language rules a `script` setting for languages written in more
+    than one script
   - Audit logs name the AI app a change was made through (`ai_app`) and record MCP connections
     and security changes (target `SECURITY`)
 

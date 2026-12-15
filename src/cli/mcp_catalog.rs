@@ -104,7 +104,16 @@ fn build(spec: &Value, all: bool, operations: &[String], tags: &[String]) -> Res
                 .or_else(|| c.get("application/merge-patch+json"))
         });
         if body.is_some() && json_body.is_none() {
-            unsupported.push(json!({"operation_id":id,"reason":"Requires a multipart or non-JSON adapter; use the existing CLI upload/download workflow."}));
+            let several_files = content
+                .and_then(|c| c.get("multipart/form-data"))
+                .and_then(|m| m.get("schema"))
+                .is_some_and(contract::takes_several_files);
+            let reason = if several_files {
+                contract::SEVERAL_FILES
+            } else {
+                "Requires a multipart or non-JSON adapter; use the existing CLI upload/download workflow."
+            };
+            unsupported.push(json!({"operation_id":id,"reason":reason}));
             continue;
         }
         let mut definitions = Map::new();
@@ -392,13 +401,10 @@ mod tests {
         assert!(catalog(false, &[], &["missing".into()]).is_err());
         let result = catalog(true, &[], &[]).unwrap();
         assert!(!result["unsupported"].as_array().unwrap().is_empty());
-        assert!(
-            result["unsupported"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .all(|x| x["reason"].as_str().unwrap().contains("adapter"))
-        );
+        assert!(result["unsupported"].as_array().unwrap().iter().all(|x| {
+            let reason = x["reason"].as_str().unwrap();
+            reason.contains("adapter") || reason == contract::SEVERAL_FILES
+        }));
     }
 
     #[test]

@@ -38,12 +38,22 @@ class ContractSyncTest(unittest.TestCase):
             "/v2/things/{thingId}": {"get": {"operationId": "getThing", "responses": {"200": {}}}},
             "/v2/things": {"post": {"operationId": "createThing", **upload(binary)}},
             "/v2/batches": {"post": {"operationId": "createBatch", **upload({"type": "array", "items": binary})}},
-        }}
+            # A form behind a nested reference, and a file array offered next to a JSON body.
+            "/v2/bundles": {"post": {"operationId": "createBundle", "responses": {"202": {}}, "requestBody": {"content": {
+                "multipart/form-data": {"schema": {"$ref": "#/components/schemas/Envelope/properties/upload"}}}}}},
+            "/v2/mixed": {"post": {"operationId": "createMixed", "responses": {"201": {}}, "requestBody": {"content": {
+                "application/json": {"schema": {"type": "object"}},
+                "multipart/form-data": {"schema": {"properties": {"file": {"type": "array", "items": binary}}}}}}}},
+        }, "components": {"schemas": {"Envelope": {"properties": {"upload": {
+            "properties": {"file": {"$ref": "#/components/schemas/Files"}}}}},
+            "Files": {"type": "array", "items": binary}}}}
         inventory = self.assert_sync(OFFICIAL, SNAPSHOT, True, spec)
         self.assertIn("| `getThingContent` | `GET /v2/things/{thingId}/content` | Pending redirect download |", inventory)
         self.assertIn("| `getThing` | `GET /v2/things/{thingId}` | JSON operation call |", inventory)
         self.assertIn("| `createThing` | `POST /v2/things` | Multipart operation upload |", inventory)
         self.assertIn("| `createBatch` | `POST /v2/batches` | Pending multi-file upload |", inventory)
+        self.assertIn("| `createBundle` | `POST /v2/bundles` | Pending multi-file upload |", inventory)
+        self.assertIn("| `createMixed` | `POST /v2/mixed` | JSON operation call |", inventory)
 
     def assert_sync(self, origin, snapshot, expected, spec=None):
         with tempfile.TemporaryDirectory() as directory:

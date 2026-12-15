@@ -200,7 +200,9 @@ lists are replaced as a whole. All changes apply together or not at all.
 [The operation inventory](operations.md) includes project moves, LINA,
 glossary/terms, style guides, webhooks/deliveries, context images and CDN
 distributions/releases (read-only). Use `api call` for JSON operations and
-`api upload` for the two multipart operations. For example:
+`api upload` for the two single-file multipart operations, `createImport` and
+`createContextImage`. The CLI cannot upload several files in one request yet,
+so it cannot start a Quick Translation of files. For example:
 
 ```sh
 lingohub api call getProjectCapabilities --path projectId=pr_UUID --json

@@ -2233,6 +2233,37 @@ fn context_capture_empty_rendered_strings_skip_ocr_and_invalid_json_is_local() {
 }
 
 #[test]
+fn operations_taking_several_files_are_refused_before_any_request() {
+    let file = UploadFixture::new("messages.json", b"{}");
+    let trap = Stub::new(vec![]);
+    for operation in ["createQuickTranslation", "estimateQuickTranslation"] {
+        let lina = "linaId=lina_0197c8f2-5a6b-7cde-8f12-3456789abcde";
+        let upload = [
+            "--json",
+            "api",
+            "upload",
+            operation,
+            "--path",
+            lina,
+            "--upload",
+            file.path(),
+            "--form",
+            "target_language_codes=de",
+        ];
+        let call = ["--json", "api", "call", operation, "--path", lina];
+        for args in [&upload[..], &call[..]] {
+            let out = command(&trap.origin, args, None);
+            assert_eq!(out.status.code(), Some(2));
+            assert!(out.stdout.is_empty());
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            assert!(stderr.contains("several files"), "{stderr}");
+            assert!(!stderr.contains("api upload"), "{stderr}");
+        }
+    }
+    assert!(trap.finish().is_empty());
+}
+
+#[test]
 fn multipart_denials_fail_locally_before_any_request() {
     let file = UploadFixture::new("source.json", b"{}");
     for extra in [
@@ -6951,13 +6982,17 @@ fn mcp_catalog_accounts_for_all_operations_and_reports_upload_adapters() {
     let unsupported = catalog["unsupported"].as_array().unwrap();
     assert_eq!(tools.len() + unsupported.len(), 253);
     assert_eq!(unsupported.len(), 4);
-    for operation in [
-        "createImport",
-        "createContextImage",
-        "createQuickTranslation",
-        "estimateQuickTranslation",
+    for (operation, reason) in [
+        ("createImport", "upload/download workflow"),
+        ("createContextImage", "upload/download workflow"),
+        ("createQuickTranslation", "several files"),
+        ("estimateQuickTranslation", "several files"),
     ] {
-        assert!(unsupported.iter().any(|op| op["operation_id"] == operation));
+        let entry = unsupported
+            .iter()
+            .find(|op| op["operation_id"] == operation)
+            .unwrap();
+        assert!(entry["reason"].as_str().unwrap().contains(reason), "{entry}");
     }
     assert!(
         tools

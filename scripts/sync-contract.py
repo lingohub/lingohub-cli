@@ -30,8 +30,20 @@ else:
     parser.error("Backend revision contains no V2 contract snapshot")
 content = subprocess.check_output(["git", "show", f"{revision}:{source}"], cwd=backend)
 spec = json.loads(content)
-(root / "contract/v2.json").write_bytes(content)
-(root / "contract/provenance.json").write_text(json.dumps({"repository": "lingohub/lh-backend", "revision": revision, "path": source, "sha256": hashlib.sha256(content).hexdigest()}, indent=2) + "\n")
+
+
+def resolve(schema):
+    """Follow local `$ref`s (JSON pointers into the spec) to the schema they name."""
+    seen = set()
+    while isinstance(schema, dict) and "$ref" in schema and schema["$ref"] not in seen:
+        reference = schema["$ref"]
+        seen.add(reference)
+        schema = spec
+        for part in reference.removeprefix("#").split("/")[1:]:
+            schema = schema.get(part.replace("~1", "/").replace("~0", "~"), {}) if isinstance(schema, dict) else {}
+    return schema if isinstance(schema, dict) else {}
+
+
 lines = ["# V2 CLI operation inventory", "", f"Backend revision: `{revision}`. This records addressability, not completed workflow tests.", "", f"Named-operation support does not establish a complete workflow; the [workflow cookbook](cookbook.md) shows complete examples. JSON operations support one-request `api call OPERATION --path NAME=VALUE --query NAME=VALUE`; resource commands also cover workspace and stack/project/style-guide CRUD. Multipart operations use `api upload OPERATION --upload PATH --form NAME=VALUE`; completed export artifacts use `api download-export EXPORT_ID --output PATH`, individual entries use `api download-export-entry EXPORT_ID ENTRY_ID --output PATH`, distribution releases use `api download-distribution-release RELEASE_ID --output PATH`; known async resources use `api wait OPERATION --path NAME=VALUE`; dedicated commands for other groups remain pending.", "", "| Operation | Method / path | CLI support |", "|---|---|---|"]
 for path, item in spec["paths"].items():
     for method, op in item.items():
@@ -40,11 +52,9 @@ for path, item in spec["paths"].items():
         media = op.get("requestBody", {}).get("content", {})
         supported = not media or any(m == "application/json" or m.endswith("+json") for m in media)
         support = "JSON operation call" if supported else ("Multipart operation upload" if "multipart/form-data" in media else "Pending binary workflow")
-        # `api upload` sends exactly one binary `file` part.
-        form = media.get("multipart/form-data", {}).get("schema", {})
-        if "$ref" in form:
-            form = spec["components"]["schemas"][form["$ref"].rsplit("/", 1)[1]]
-        if form.get("properties", {}).get("file", {}).get("type") == "array":
+        # `api upload` sends exactly one binary `file` part; a JSON alternative stays callable.
+        form = resolve(media.get("multipart/form-data", {}).get("schema", {}))
+        if not supported and resolve(form.get("properties", {}).get("file", {})).get("type") == "array":
             support = "Pending multi-file upload"
         # The CLI never follows redirects, so an operation that only answers with one has no CLI path yet.
         statuses = op.get("responses", {}).keys()
@@ -59,5 +69,8 @@ for path, item in spec["paths"].items():
         if op["operationId"] in {"getImport", "getExport", "getBranch", "getWebhookDelivery", "getBackup", "getBackupRestore", "getProjectMove", "getLinaExecution"}:
             support += "; bounded async wait"
         lines.append(f"| `{op['operationId']}` | `{method.upper()} {path}` | {support} |")
+# Write only once the inventory is complete, so a failure leaves contract, provenance and inventory consistent.
+(root / "contract/v2.json").write_bytes(content)
+(root / "contract/provenance.json").write_text(json.dumps({"repository": "lingohub/lh-backend", "revision": revision, "path": source, "sha256": hashlib.sha256(content).hexdigest()}, indent=2) + "\n")
 (root / "docs/operations.md").write_text("\n".join(lines) + "\n")
 print(f"Updated {len(lines) - 8} operation rows from {revision}")

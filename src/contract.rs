@@ -160,6 +160,15 @@ pub fn resolve_upload(id: &str, params: &[(String, String)]) -> Result<(String, 
     resolve_content(id, params, true, false)
 }
 
+/// `api upload` sends exactly one binary `file` part; a form that takes a list of them is refused.
+pub const SEVERAL_FILES: &str =
+    "This operation takes several files in one request, which the CLI cannot upload yet";
+
+/// Whether a multipart form schema takes several `file` parts.
+pub fn takes_several_files(form: &Value) -> bool {
+    form.pointer("/properties/file/type").and_then(Value::as_str) == Some("array")
+}
+
 pub fn upload_schema(id: &str) -> Result<Value, Error> {
     specification()["paths"]
         .as_object()
@@ -198,8 +207,11 @@ fn resolve_content(
                 content.is_none_or(|c| c.keys().any(|s| s == "application/json" || s.ends_with("+json")))
             };
             if !accepted {
+                let form = op.pointer("/requestBody/content/multipart~1form-data/schema");
                 return Err(Error::Input(if multipart {
                     "This operation does not accept multipart uploads".into()
+                } else if form.is_some_and(takes_several_files) {
+                    SEVERAL_FILES.into()
                 } else {
                     "This operation requires multipart input; use api upload OPERATION --upload PATH".into()
                 }));
