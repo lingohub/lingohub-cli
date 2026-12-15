@@ -606,7 +606,7 @@ fn inventory_exposes_all_bundled_operations_and_content_types() {
         .collect();
     assert_eq!(actual, expected);
     assert_eq!(operations.as_array().unwrap().len(), actual.len());
-    assert_eq!(actual.len(), 247);
+    assert_eq!(actual.len(), 253);
     for operation in [
         "getKey",
         "createKey",
@@ -2230,6 +2230,37 @@ fn context_capture_empty_rendered_strings_skip_ocr_and_invalid_json_is_local() {
         assert!(!output.status.success());
         assert!(String::from_utf8_lossy(&output.stderr).contains("JSON"));
     }
+}
+
+#[test]
+fn operations_taking_several_files_are_refused_before_any_request() {
+    let file = UploadFixture::new("messages.json", b"{}");
+    let trap = Stub::new(vec![]);
+    for operation in ["createQuickTranslation", "estimateQuickTranslation"] {
+        let lina = "linaId=lina_0197c8f2-5a6b-7cde-8f12-3456789abcde";
+        let upload = [
+            "--json",
+            "api",
+            "upload",
+            operation,
+            "--path",
+            lina,
+            "--upload",
+            file.path(),
+            "--form",
+            "target_language_codes=de",
+        ];
+        let call = ["--json", "api", "call", operation, "--path", lina];
+        for args in [&upload[..], &call[..]] {
+            let out = command(&trap.origin, args, None);
+            assert_eq!(out.status.code(), Some(2));
+            assert!(out.stdout.is_empty());
+            let stderr = String::from_utf8_lossy(&out.stderr);
+            assert!(stderr.contains("several files"), "{stderr}");
+            assert!(!stderr.contains("api upload"), "{stderr}");
+        }
+    }
+    assert!(trap.finish().is_empty());
 }
 
 #[test]
@@ -6863,7 +6894,7 @@ fn mcp_catalog_is_offline_and_needs_no_credential_or_valid_origin() {
     let out = command("not a URL", &["--api-key", "", "api", "mcp-tools"], None);
     let catalog = success(&out);
     assert_eq!(catalog["selection"], "discovery");
-    assert_eq!(catalog["available_operation_count"], 247);
+    assert_eq!(catalog["available_operation_count"], 253);
     let tools = catalog["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 8);
     assert!(
@@ -6949,9 +6980,20 @@ fn mcp_catalog_accounts_for_all_operations_and_reports_upload_adapters() {
     let catalog = success(&command("not a URL", &["api", "mcp-tools", "--all"], None));
     let tools = catalog["tools"].as_array().unwrap();
     let unsupported = catalog["unsupported"].as_array().unwrap();
-    assert_eq!(tools.len() + unsupported.len(), 247);
-    assert_eq!(unsupported.len(), 2);
-    assert!(unsupported.iter().any(|op| op["operation_id"] == "createImport"));
+    assert_eq!(tools.len() + unsupported.len(), 253);
+    assert_eq!(unsupported.len(), 4);
+    for (operation, reason) in [
+        ("createImport", "upload/download workflow"),
+        ("createContextImage", "upload/download workflow"),
+        ("createQuickTranslation", "several files"),
+        ("estimateQuickTranslation", "several files"),
+    ] {
+        let entry = unsupported
+            .iter()
+            .find(|op| op["operation_id"] == operation)
+            .unwrap();
+        assert!(entry["reason"].as_str().unwrap().contains(reason), "{entry}");
+    }
     assert!(
         tools
             .windows(2)

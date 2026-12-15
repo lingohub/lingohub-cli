@@ -219,7 +219,8 @@ lingohub api mcp-tools --tag 'Project Settings'
 `api mcp-tools` prints the input schemas of operations as MCP tool descriptors (JSON Schema
 2020-12), offline and without a key. The default is a small read-only discovery preset. Select
 operations or tags, or use `--all` for every supported JSON operation. Multipart operations are
-reported as unsupported; use the upload commands for those.
+reported as unsupported; use `api upload` for those that take one file. The CLI cannot upload
+several files in one request yet (`createQuickTranslation`, `estimateQuickTranslation`).
 
 The CLI has no MCP server. An AI agent that can run commands uses the CLI directly:
 `api operations` to find an operation, `api mcp-tools --operation` to read its input and

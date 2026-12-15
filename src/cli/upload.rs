@@ -2,7 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::input::read_regular_file;
-use crate::{error::Error, transport::MultipartUpload};
+use crate::{
+    contract::{SEVERAL_FILES, takes_several_files},
+    error::Error,
+    transport::MultipartUpload,
+};
 use serde_json::Value;
 use std::{collections::HashSet, path::Path};
 
@@ -46,6 +50,9 @@ pub fn prepare(path: &str, fields: &[(String, String)], schema: &Value) -> Resul
     let properties = schema["properties"]
         .as_object()
         .ok_or_else(|| Error::Protocol("Missing multipart form schema".into()))?;
+    if takes_several_files(schema) {
+        return Err(Error::Input(SEVERAL_FILES.into()));
+    }
     if properties.get("file").and_then(|s| s["format"].as_str()) != Some("binary") {
         return Err(Error::Input(
             "This upload command requires a single binary file part".into(),
