@@ -1,6 +1,6 @@
 {
   "repository": "lingohub/lh-backend",
-  "revision": "fab9a8ced24f48f144587854476649666ee2d77c",
+  "revision": "ef00c727ab42a6badf247e4579524cc5735b5925",
   "path": "src/main/resources/api-v2-documentation/openapi.json",
-  "sha256": "6586e98ec4e19af351c6df924d68a8b6626244b90a5e61506607c3cd4e4dff88"
+  "sha256": "2b1092c9367020cd221cdf69a693e20c9d23e5e2f138a8c180189947e7f6be78"
 }

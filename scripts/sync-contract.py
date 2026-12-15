@@ -40,6 +40,16 @@ for path, item in spec["paths"].items():
         media = op.get("requestBody", {}).get("content", {})
         supported = not media or any(m == "application/json" or m.endswith("+json") for m in media)
         support = "JSON operation call" if supported else ("Multipart operation upload" if "multipart/form-data" in media else "Pending binary workflow")
+        # `api upload` sends exactly one binary `file` part.
+        form = media.get("multipart/form-data", {}).get("schema", {})
+        if "$ref" in form:
+            form = spec["components"]["schemas"][form["$ref"].rsplit("/", 1)[1]]
+        if form.get("properties", {}).get("file", {}).get("type") == "array":
+            support = "Pending multi-file upload"
+        # The CLI never follows redirects, so an operation that only answers with one has no CLI path yet.
+        statuses = op.get("responses", {}).keys()
+        if not any(s.startswith("2") for s in statuses) and any(s.startswith("3") for s in statuses):
+            support = "Pending redirect download"
         if op["operationId"] == "getExport":
             support += "; completed artifact download"
         if op["operationId"] == "getDistributionRelease":

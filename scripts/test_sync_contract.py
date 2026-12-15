@@ -27,7 +27,25 @@ class ContractSyncTest(unittest.TestCase):
     def test_revision_without_a_snapshot_is_rejected(self):
         self.assert_sync(OFFICIAL, "src/main/resources/elsewhere.json", False)
 
-    def assert_sync(self, origin, snapshot, expected):
+    def test_operations_the_cli_cannot_send_or_read_are_not_listed_as_supported(self):
+        def upload(file):
+            return {"requestBody": {"content": {"multipart/form-data": {"schema": {"properties": {"file": file}}}}},
+                    "responses": {"202": {}}}
+        binary = {"type": "string", "format": "binary"}
+        spec = {"paths": {
+            "/v2/things/{thingId}/content": {"get": {"operationId": "getThingContent",
+                                                     "responses": {"302": {}, "404": {}}}},
+            "/v2/things/{thingId}": {"get": {"operationId": "getThing", "responses": {"200": {}}}},
+            "/v2/things": {"post": {"operationId": "createThing", **upload(binary)}},
+            "/v2/batches": {"post": {"operationId": "createBatch", **upload({"type": "array", "items": binary})}},
+        }}
+        inventory = self.assert_sync(OFFICIAL, SNAPSHOT, True, spec)
+        self.assertIn("| `getThingContent` | `GET /v2/things/{thingId}/content` | Pending redirect download |", inventory)
+        self.assertIn("| `getThing` | `GET /v2/things/{thingId}` | JSON operation call |", inventory)
+        self.assertIn("| `createThing` | `POST /v2/things` | Multipart operation upload |", inventory)
+        self.assertIn("| `createBatch` | `POST /v2/batches` | Pending multi-file upload |", inventory)
+
+    def assert_sync(self, origin, snapshot, expected, spec=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             backend = root / "backend"
@@ -38,7 +56,7 @@ class ContractSyncTest(unittest.TestCase):
             git("remote", "add", "origin", origin)
             source = backend / snapshot
             source.parent.mkdir(parents=True)
-            source.write_text(json.dumps({"paths": {}}))
+            source.write_text(json.dumps(spec or {"paths": {}}))
             git("add", ".")
             git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-m", "Fixture")
             cli = root / "cli"
@@ -59,3 +77,4 @@ class ContractSyncTest(unittest.TestCase):
             if expected:
                 provenance = json.loads((cli / "contract/provenance.json").read_text())
                 self.assertEqual(provenance["path"], snapshot)
+                return (cli / "docs/operations.md").read_text()

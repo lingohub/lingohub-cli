@@ -1,6 +1,6 @@
 # V2 CLI operation inventory
 
-Backend revision: `fab9a8ced24f48f144587854476649666ee2d77c`. This records addressability, not completed workflow tests.
+Backend revision: `ef00c727ab42a6badf247e4579524cc5735b5925`. This records addressability, not completed workflow tests.
 
 Named-operation support does not establish a complete workflow; the [workflow cookbook](cookbook.md) shows complete examples. JSON operations support one-request `api call OPERATION --path NAME=VALUE --query NAME=VALUE`; resource commands also cover workspace and stack/project/style-guide CRUD. Multipart operations use `api upload OPERATION --upload PATH --form NAME=VALUE`; completed export artifacts use `api download-export EXPORT_ID --output PATH`, individual entries use `api download-export-entry EXPORT_ID ENTRY_ID --output PATH`, distribution releases use `api download-distribution-release RELEASE_ID --output PATH`; known async resources use `api wait OPERATION --path NAME=VALUE`; dedicated commands for other groups remain pending.
 
@@ -128,6 +128,8 @@ Named-operation support does not establish a complete workflow; the [workflow co
 | `updateLina` | `PATCH /v2/linas/{linaId}` | JSON operation call |
 | `getLinaQualityCheckSettings` | `GET /v2/linas/{linaId}/quality-check-settings` | JSON operation call |
 | `updateLinaQualityCheckSettings` | `PATCH /v2/linas/{linaId}/quality-check-settings` | JSON operation call |
+| `createQuickTranslation` | `POST /v2/linas/{linaId}/quick-translations` | Pending multi-file upload |
+| `estimateQuickTranslation` | `POST /v2/linas/{linaId}/quick-translations/estimate` | Pending multi-file upload |
 | `translateLina` | `POST /v2/linas/{linaId}/translate` | JSON operation call |
 | `listLinguisticEngines` | `GET /v2/linguistic-engines` | JSON operation call |
 | `getLinguisticEngine` | `GET /v2/linguistic-engines/{linguisticEngineId}` | JSON operation call |
@@ -189,6 +191,10 @@ Named-operation support does not establish a complete workflow; the [workflow co
 | `moveProject` | `POST /v2/projects/{projectId}/move` | JSON operation call |
 | `getProjectSettings` | `GET /v2/projects/{projectId}/settings` | JSON operation call |
 | `updateProjectSettings` | `PATCH /v2/projects/{projectId}/settings` | JSON operation call |
+| `listQuickTranslations` | `GET /v2/quick-translations` | JSON operation call |
+| `getQuickTranslationFormats` | `GET /v2/quick-translations/formats` | JSON operation call |
+| `getQuickTranslation` | `GET /v2/quick-translations/{quickTranslationId}` | JSON operation call |
+| `getQuickTranslationOutputContent` | `GET /v2/quick-translations/{quickTranslationId}/outputs/{outputId}/content` | Pending redirect download |
 | `deleteResource` | `DELETE /v2/resources/{resourceId}` | JSON operation call |
 | `getResource` | `GET /v2/resources/{resourceId}` | JSON operation call |
 | `updateResource` | `PATCH /v2/resources/{resourceId}` | JSON operation call |

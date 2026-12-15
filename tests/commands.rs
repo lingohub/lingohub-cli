@@ -606,7 +606,7 @@ fn inventory_exposes_all_bundled_operations_and_content_types() {
         .collect();
     assert_eq!(actual, expected);
     assert_eq!(operations.as_array().unwrap().len(), actual.len());
-    assert_eq!(actual.len(), 247);
+    assert_eq!(actual.len(), 253);
     for operation in [
         "getKey",
         "createKey",
@@ -6863,7 +6863,7 @@ fn mcp_catalog_is_offline_and_needs_no_credential_or_valid_origin() {
     let out = command("not a URL", &["--api-key", "", "api", "mcp-tools"], None);
     let catalog = success(&out);
     assert_eq!(catalog["selection"], "discovery");
-    assert_eq!(catalog["available_operation_count"], 247);
+    assert_eq!(catalog["available_operation_count"], 253);
     let tools = catalog["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 8);
     assert!(
@@ -6949,9 +6949,16 @@ fn mcp_catalog_accounts_for_all_operations_and_reports_upload_adapters() {
     let catalog = success(&command("not a URL", &["api", "mcp-tools", "--all"], None));
     let tools = catalog["tools"].as_array().unwrap();
     let unsupported = catalog["unsupported"].as_array().unwrap();
-    assert_eq!(tools.len() + unsupported.len(), 247);
-    assert_eq!(unsupported.len(), 2);
-    assert!(unsupported.iter().any(|op| op["operation_id"] == "createImport"));
+    assert_eq!(tools.len() + unsupported.len(), 253);
+    assert_eq!(unsupported.len(), 4);
+    for operation in [
+        "createImport",
+        "createContextImage",
+        "createQuickTranslation",
+        "estimateQuickTranslation",
+    ] {
+        assert!(unsupported.iter().any(|op| op["operation_id"] == operation));
+    }
     assert!(
         tools
             .windows(2)

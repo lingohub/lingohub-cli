@@ -1548,6 +1548,23 @@
         "enum" : [ "LINGOHUB_ROBOT", "USER", "API_KEY", "LINA" ],
         "type" : "string"
       },
+      "AuditAiApp" : {
+        "description" : "The AI app a member made the change through, over LingoHub's MCP server: the name it gave itself and where it presents itself from.",
+        "properties" : {
+          "host" : {
+            "description" : "Where the app presents itself from: a host, or the URI scheme of a native app.",
+            "example" : "claude.ai",
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "The name the app gave itself; null when it gave none.",
+            "example" : "Claude",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "host", "name" ],
+        "type" : "object"
+      },
       "AuditChange" : {
         "description" : "One field of a changed object, with its new and previous value.",
         "properties" : {
@@ -1668,7 +1685,7 @@
       },
       "AuditEntityType" : {
         "description" : "Kind of object a change affected. UNKNOWN marks an object that can't be read or isn't known; its fields are not listed.",
-        "enum" : [ "API_KEY", "BACKUP", "BACKUP_RESTORE", "BILLING_INFO", "INVOICE", "SUBSCRIPTION", "GLOSSARY", "INVITATION", "LABEL", "LINA", "TRANSLATION_MEMORY", "PROJECT", "BRANCH", "PROJECT_INTEGRATION", "INTEGRATION_AUTHENTICATION", "PROJECT_LANGUAGE", "RESOURCE", "IMPORT", "STACK", "STACK_LANGUAGE", "STACK_MEMBER", "STYLE_GUIDE", "USER", "WEBHOOK", "WORKSPACE", "WORKSPACE_ROLE", "WORKSPACE_MEMBER", "PROJECT_SETTINGS", "UNKNOWN" ],
+        "enum" : [ "API_KEY", "BACKUP", "BACKUP_RESTORE", "BILLING_INFO", "INVOICE", "SUBSCRIPTION", "GLOSSARY", "INVITATION", "LABEL", "LINA", "TRANSLATION_MEMORY", "PROJECT", "BRANCH", "PROJECT_INTEGRATION", "INTEGRATION_AUTHENTICATION", "PROJECT_LANGUAGE", "RESOURCE", "IMPORT", "STACK", "STACK_LANGUAGE", "STACK_MEMBER", "STYLE_GUIDE", "USER", "WEBHOOK", "WORKSPACE", "WORKSPACE_ROLE", "WORKSPACE_MEMBER", "PROJECT_SETTINGS", "MCP_CONNECTION", "UNKNOWN" ],
         "type" : "string"
       },
       "AuditJsonValue" : {
@@ -1709,6 +1726,14 @@
             "example" : "API_KEY",
             "oneOf" : [ {
               "$ref" : "#/components/schemas/AuditActorType"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "ai_app" : {
+            "description" : "The AI app the actor made the change through (LingoHub's MCP server); null for changes made otherwise.",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AuditAiApp"
             }, {
               "type" : "null"
             } ]
@@ -1771,7 +1796,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "actor_id", "actor_name", "actor_type", "category", "created_at", "event", "id", "object_type", "project_id", "project_name", "request_id", "target", "updated_at" ],
+        "required" : [ "actor_id", "actor_name", "actor_type", "ai_app", "category", "created_at", "event", "id", "object_type", "project_id", "project_name", "request_id", "target", "updated_at" ],
         "type" : "object"
       },
       "AuditLogCategory" : {
@@ -1788,6 +1813,10 @@
               "actor_id" : "act_0197c8f2-5a6b-7cde-8f12-3456789abcde",
               "actor_name" : "CI deployment key",
               "actor_type" : "API_KEY",
+              "ai_app" : {
+                "host" : "claude.ai",
+                "name" : "Claude"
+              },
               "category" : "PROJECTS",
               "created_at" : "2025-01-15T10:30:00.123Z",
               "event" : "UPDATE",
@@ -2210,24 +2239,24 @@
             "minProperties" : 1,
             "properties" : {
               "_eq" : {
-                "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "BRANCHES" ],
+                "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "SECURITY", "BRANCHES" ],
                 "type" : "string"
               },
               "_in" : {
                 "items" : {
-                  "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "BRANCHES" ],
+                  "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "SECURITY", "BRANCHES" ],
                   "type" : "string"
                 },
                 "minItems" : 1,
                 "type" : "array"
               },
               "_ne" : {
-                "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "BRANCHES" ],
+                "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "SECURITY", "BRANCHES" ],
                 "type" : "string"
               },
               "_nin" : {
                 "items" : {
-                  "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "BRANCHES" ],
+                  "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "SECURITY", "BRANCHES" ],
                   "type" : "string"
                 },
                 "minItems" : 1,
@@ -2313,7 +2342,7 @@
       },
       "AuditLogTarget" : {
         "description" : "Public audit log target.",
-        "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "BRANCHES" ],
+        "enum" : [ "GENERAL", "PROFILE", "PROFILE_URL", "SUBSCRIPTION", "BILLING_INFOS", "PAYMENT_INFOS", "INVOICES", "PAYMENTS", "GLOSSARIES", "TRANSLATION_MEMORIES", "STYLE_GUIDES", "ORDERS", "KEYS", "WEBHOOKS", "INVITATION", "PERMISSION", "ROLE", "LOCALES", "RESOURCES", "PACKAGES", "BACKUPS", "PRE_TRANSLATION", "INTEGRATIONS", "API_LOGS", "STACK", "LINA", "AUDIT_LOGS", "SEGMENT_TEXT_EDITS", "WORK_LOGS", "PASSWORD", "WORKSPACE", "TWO_FACTOR", "TEXT_PROCESSINGS", "SETTINGS", "SECURITY", "BRANCHES" ],
         "type" : "string"
       },
       "AuditLogWithChanges" : {
@@ -2335,6 +2364,14 @@
             "example" : "API_KEY",
             "oneOf" : [ {
               "$ref" : "#/components/schemas/AuditActorType"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "ai_app" : {
+            "description" : "The AI app the actor made the change through (LingoHub's MCP server); null for changes made otherwise.",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AuditAiApp"
             }, {
               "type" : "null"
             } ]
@@ -2405,7 +2442,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "actor_id", "actor_name", "actor_type", "category", "changes", "created_at", "event", "id", "object_type", "project_id", "project_name", "request_id", "target", "updated_at" ],
+        "required" : [ "actor_id", "actor_name", "actor_type", "ai_app", "category", "changes", "created_at", "event", "id", "object_type", "project_id", "project_name", "request_id", "target", "updated_at" ],
         "type" : "object"
       },
       "AutomationAction" : {
@@ -2456,12 +2493,27 @@
         "type" : "object"
       },
       "AutomationCondition" : {
-        "description" : "A plain-text condition; conditions in one list must all match.",
+        "description" : "A plain-text or status condition; conditions in one list must all match.",
+        "example" : {
+          "mode" : "CONTAINS",
+          "status" : null,
+          "subject" : "TEXT",
+          "value" : "draft"
+        },
         "properties" : {
           "mode" : {
             "$ref" : "#/components/schemas/AutomationMatchMode",
             "description" : "Plain-text matching mode. Regular expressions are not used.",
             "example" : "CONTAINS"
+          },
+          "status" : {
+            "description" : "Status a STATUS, PREVIOUS_STATUS or SOURCE_STATUS condition compares with; null for every other subject.",
+            "example" : "NOT_TRANSLATABLE",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TextStatus"
+            }, {
+              "type" : "null"
+            } ]
           },
           "subject" : {
             "$ref" : "#/components/schemas/AutomationConditionSubject",
@@ -2474,17 +2526,17 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "mode", "subject", "value" ],
+        "required" : [ "mode", "status", "subject", "value" ],
         "type" : "object"
       },
       "AutomationConditionSubject" : {
-        "description" : "What a condition looks at. `KEY`: the segment's keys; the condition matches when one of them does. `TEXT`: the content of the text. `DESCRIPTION`: the segment's description.",
-        "enum" : [ "KEY", "TEXT", "DESCRIPTION" ],
+        "description" : "What a condition looks at. `KEY`: the segment's keys; the condition matches when one of them does. `TEXT`: the content of the text. `DESCRIPTION`: the segment's description. `STATUS`: the text's status when the rule runs, which is its new status on `TEXT_STATUS_CHANGED`. `PREVIOUS_STATUS`: the status the text had before a status change; only on `TEXT_STATUS_CHANGED`, for the text whose status changed. `SOURCE_STATUS`: the status the segment's source text had when the change started. A status subject compares `status` with `EQUALS` and takes no `value`.",
+        "enum" : [ "KEY", "TEXT", "DESCRIPTION", "STATUS", "PREVIOUS_STATUS", "SOURCE_STATUS" ],
         "type" : "string"
       },
       "AutomationMatchMode" : {
-        "description" : "How a condition compares, case-sensitively and as plain text (no regular expressions). `IS_EMPTY` and `IS_NOT_EMPTY` take no `value`. `EQUALS`, `STARTS_WITH`, `ENDS_WITH` and `CONTAINS` compare with `value`, which they require.",
-        "enum" : [ "IS_EMPTY", "IS_NOT_EMPTY", "EQUALS", "STARTS_WITH", "ENDS_WITH", "CONTAINS" ],
+        "description" : "How a condition compares, case-sensitively and as plain text (no regular expressions). `IS_EMPTY` and `IS_NOT_EMPTY` take no `value`. `EQUALS`, `STARTS_WITH`, `ENDS_WITH` and `CONTAINS` compare with `value`, which they require. `IS_ONLY_PLACEHOLDERS` (nothing but the project's placeholders and whitespace) and `IS_URL` (one web address) recognise a text with nothing to translate; they take no `value` and apply to `TEXT` only. A status condition uses `EQUALS`.",
+        "enum" : [ "IS_EMPTY", "IS_NOT_EMPTY", "EQUALS", "STARTS_WITH", "ENDS_WITH", "CONTAINS", "IS_ONLY_PLACEHOLDERS", "IS_URL" ],
         "type" : "string"
       },
       "AutomationOrigin" : {
@@ -2594,6 +2646,7 @@
             "description" : "Conditions checked per acted-on target text, separately from trigger conditions.",
             "example" : [ {
               "mode" : "CONTAINS",
+              "status" : null,
               "subject" : "TEXT",
               "value" : "draft"
             } ],
@@ -2626,8 +2679,8 @@
         "type" : "string"
       },
       "AutomationTrigger" : {
-        "description" : "What starts the rule. `KEY_CREATED`, `KEY_UPDATED` and `KEY_CREATED_OR_UPDATED`: a key is created, changed, or either; only `LABEL` rules can react to keys. `TEXT_CREATED`, `TEXT_UPDATED` and `TEXT_CREATED_OR_UPDATED`: a text is created, changed, or either.",
-        "enum" : [ "KEY_CREATED", "KEY_UPDATED", "KEY_CREATED_OR_UPDATED", "TEXT_CREATED", "TEXT_UPDATED", "TEXT_CREATED_OR_UPDATED" ],
+        "description" : "What starts the rule. `KEY_CREATED`, `KEY_UPDATED` and `KEY_CREATED_OR_UPDATED`: a key is created, changed, or either; only `LABEL` rules can react to keys. `TEXT_CREATED`, `TEXT_UPDATED` and `TEXT_CREATED_OR_UPDATED`: a text is created, changed, or either. `TEXT_STATUS_CHANGED`: a source text's status changes; only `STATUS` rules can react to it, and they set the status of the segment's translations.",
+        "enum" : [ "KEY_CREATED", "KEY_UPDATED", "KEY_CREATED_OR_UPDATED", "TEXT_CREATED", "TEXT_UPDATED", "TEXT_CREATED_OR_UPDATED", "TEXT_STATUS_CHANGED" ],
         "type" : "string"
       },
       "AutomationType" : {
@@ -3983,11 +4036,6 @@
             "description" : "Note for translators. Null clears it.",
             "example" : "Label on the sign-in button",
             "type" : [ "string", "null" ]
-          },
-          "is_not_translatable" : {
-            "description" : "Whether the segment is excluded from translation.",
-            "example" : false,
-            "type" : "boolean"
           },
           "is_plural" : {
             "description" : "Whether the segment has plural forms. Becoming singular keeps the OTHER form and removes the other plural forms in all languages.",
@@ -14826,6 +14874,14 @@
               "severity" : "WARNING"
             }
           },
+          "script" : {
+            "$ref" : "#/components/schemas/LinaQualityRuleSettings",
+            "description" : "Configuration for the script rule: a translation without a letter of the script its language is written in.",
+            "example" : {
+              "is_enabled" : true,
+              "severity" : "WARNING"
+            }
+          },
           "terminology" : {
             "$ref" : "#/components/schemas/LinaQualityRuleSettings",
             "description" : "Configuration for the terminology rule.",
@@ -14851,7 +14907,7 @@
             }
           }
         },
-        "required" : [ "duplication", "length_constraints", "locale_formatting", "markup", "placeholders", "punctuation", "quotes_and_delimiters", "terminology", "untranslated", "whitespace" ],
+        "required" : [ "duplication", "length_constraints", "locale_formatting", "markup", "placeholders", "punctuation", "quotes_and_delimiters", "script", "terminology", "untranslated", "whitespace" ],
         "type" : "object"
       },
       "LinaQualitySettings" : {
@@ -14910,6 +14966,10 @@
                 "severity" : "WARNING"
               },
               "quotes_and_delimiters" : {
+                "is_enabled" : true,
+                "severity" : "WARNING"
+              },
+              "script" : {
                 "is_enabled" : true,
                 "severity" : "WARNING"
               },
@@ -16197,11 +16257,6 @@
         },
         "required" : [ "stack_id" ],
         "type" : "object"
-      },
-      "NotTranslatableReason" : {
-        "description" : "Origin of a segment's not-translatable flag: file syntax or an editor/bulk action.",
-        "enum" : [ "RESOURCE_FILE", "EDITOR" ],
-        "type" : "string"
       },
       "PartOfSpeech" : {
         "description" : "Part of speech of the term form.",
@@ -18034,6 +18089,726 @@
         "enum" : [ "INFO", "WARNING", "ERROR" ],
         "type" : "string"
       },
+      "QuickTranslation" : {
+        "description" : "A Quick Translation: files translated with a LINA outside of any project, or texts translated with `POST /v2/linas/{linaId}/translate`. Quick Translations are kept for 30 days and then deleted with their files.",
+        "properties" : {
+          "ai_context" : {
+            "description" : "Context given to the LINA for this translation; null without one.",
+            "example" : "Texts of a banking app; keep the tone formal.",
+            "type" : [ "string", "null" ]
+          },
+          "created_at" : {
+            "description" : "Timestamp when the Quick Translation was started.",
+            "example" : "2025-01-15T10:30:00.123Z",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "credits_used" : {
+            "description" : "AI credits used so far, by all outputs together.",
+            "example" : 455,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "estimated_credits" : {
+            "description" : "AI credits estimated when the Quick Translation was started.",
+            "example" : 480,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "expires_at" : {
+            "description" : "When the Quick Translation and its files are deleted.",
+            "example" : "2025-02-14T10:30:00.123Z",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "files" : {
+            "description" : "The source files, in upload order.",
+            "example" : [ {
+              "file_size_bytes" : 2048,
+              "format" : "STANDARD_JSON",
+              "id" : "qtf_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+              "is_source_language_detected" : true,
+              "name" : "messages.json",
+              "source_language_code" : "en",
+              "word_count" : 350
+            } ],
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationFile"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "description" : "Unique identifier of the Quick Translation.",
+            "example" : "qtr_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+            "minLength" : 1,
+            "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/QuickTranslationKind",
+            "description" : "What the Quick Translation translates.",
+            "example" : "FILES"
+          },
+          "lina_id" : {
+            "description" : "Unique identifier of the LINA that translates. Null for an older Quick Translation whose LINA was deleted.",
+            "example" : "lina_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+            "pattern" : "^lina_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : [ "string", "null" ]
+          },
+          "object_type" : {
+            "description" : "Always `QUICK_TRANSLATION`.",
+            "enum" : [ "QUICK_TRANSLATION" ],
+            "example" : "QUICK_TRANSLATION",
+            "type" : "string"
+          },
+          "origin" : {
+            "$ref" : "#/components/schemas/QuickTranslationOrigin",
+            "description" : "Where the Quick Translation was started.",
+            "example" : "API"
+          },
+          "outputs" : {
+            "description" : "The translations: one per source file and target language, in upload order and then in the order of the target languages.",
+            "example" : [ {
+              "content_url" : "https://api.lingohub.com/v2/quick-translations/qtr_0197c8f2-5a6b-7cde-8f12-3456789abcde/outputs/qto_0197c8f2-5a6b-7cde-8f12-3456789abcde/content",
+              "credits_used" : 120,
+              "failure" : "CREDIT_LIMIT_REACHED",
+              "file_id" : "qtf_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+              "file_name" : "messages_de.json",
+              "id" : "qto_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+              "status" : "SUCCEEDED",
+              "target_language_code" : "de"
+            } ],
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationOutput"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/QuickTranslationStatus",
+            "description" : "Current status, summarizing the status of every output.",
+            "example" : "PROCESSING"
+          },
+          "updated_at" : {
+            "description" : "Timestamp when the Quick Translation last changed.",
+            "example" : "2025-01-15T10:32:00.123Z",
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "ai_context", "created_at", "credits_used", "estimated_credits", "expires_at", "files", "id", "kind", "lina_id", "object_type", "origin", "outputs", "status", "updated_at" ],
+        "type" : "object"
+      },
+      "QuickTranslationCollection" : {
+        "description" : "A list of Quick Translations with pagination capability.",
+        "properties" : {
+          "data" : {
+            "description" : "The list of items in this page.",
+            "example" : [ {
+              "ai_context" : "Texts of a banking app; keep the tone formal.",
+              "created_at" : "2025-01-15T10:30:00.123Z",
+              "credits_used" : 455,
+              "estimated_credits" : 480,
+              "expires_at" : "2025-02-14T10:30:00.123Z",
+              "files" : [ {
+                "file_size_bytes" : 2048,
+                "format" : "STANDARD_JSON",
+                "id" : "qtf_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+                "is_source_language_detected" : true,
+                "name" : "messages.json",
+                "source_language_code" : "en",
+                "word_count" : 350
+              } ],
+              "id" : "qtr_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+              "kind" : "FILES",
+              "lina_id" : "lina_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+              "object_type" : "QUICK_TRANSLATION",
+              "origin" : "API",
+              "outputs" : [ {
+                "content_url" : "https://api.lingohub.com/v2/quick-translations/qtr_0197c8f2-5a6b-7cde-8f12-3456789abcde/outputs/qto_0197c8f2-5a6b-7cde-8f12-3456789abcde/content",
+                "credits_used" : 120,
+                "failure" : "CREDIT_LIMIT_REACHED",
+                "file_id" : "qtf_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+                "file_name" : "messages_de.json",
+                "id" : "qto_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+                "status" : "SUCCEEDED",
+                "target_language_code" : "de"
+              } ],
+              "status" : "PROCESSING",
+              "updated_at" : "2025-01-15T10:32:00.123Z"
+            } ],
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslation"
+            },
+            "type" : "array"
+          },
+          "has_more" : {
+            "description" : "True if more items exist after this page. Iterate by repeating the request with the cursor query parameter set to next_cursor until has_more is false.",
+            "example" : true,
+            "type" : "boolean"
+          },
+          "next_cursor" : {
+            "description" : "Opaque cursor token pointing past the last item of this page. Null on the last page. Pass it unchanged via the cursor query parameter to request the next page.",
+            "example" : "1uO9WTLnYqGAtIWkjDmz4VuJZWLkWMxXIH4Hkp2DTuRtPNQYBpkF6Q",
+            "type" : [ "string", "null" ]
+          },
+          "object_type" : {
+            "description" : "Always `LIST`.",
+            "enum" : [ "LIST" ],
+            "example" : "LIST",
+            "type" : "string"
+          }
+        },
+        "required" : [ "data", "has_more", "next_cursor", "object_type" ],
+        "type" : "object"
+      },
+      "QuickTranslationEstimate" : {
+        "description" : "What a Quick Translation of the uploaded files would translate and cost. Nothing is stored or charged.",
+        "properties" : {
+          "estimated_credits" : {
+            "description" : "AI credits the translation would use, estimated from the words to translate. The credits actually used can differ.",
+            "example" : 480,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "files" : {
+            "description" : "The uploaded files, in upload order.",
+            "example" : [ {
+              "file_size_bytes" : 2048,
+              "format" : "STANDARD_JSON",
+              "is_source_language_detected" : true,
+              "name" : "messages.json",
+              "source_language_code" : "en",
+              "word_count" : 350
+            } ],
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationEstimateFile"
+            },
+            "type" : "array"
+          },
+          "lina_id" : {
+            "description" : "Unique identifier of the LINA that would translate.",
+            "example" : "lina_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+            "pattern" : "^lina_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          },
+          "object_type" : {
+            "description" : "Always `QUICK_TRANSLATION_ESTIMATE`.",
+            "enum" : [ "QUICK_TRANSLATION_ESTIMATE" ],
+            "example" : "QUICK_TRANSLATION_ESTIMATE",
+            "type" : "string"
+          },
+          "target_language_codes" : {
+            "description" : "Languages the files would be translated into.",
+            "example" : [ "de", "fr" ],
+            "items" : {
+              "description" : "Language code that uniquely identifies a locale. Valid examples would be 'en', 'en-GB', 'de', 'de-DE' etc. according to [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639_language_codes).",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "estimated_credits", "files", "lina_id", "object_type", "target_language_codes" ],
+        "type" : "object"
+      },
+      "QuickTranslationEstimateFile" : {
+        "description" : "What a Quick Translation would translate of one uploaded file.",
+        "properties" : {
+          "file_size_bytes" : {
+            "description" : "Size of the file in bytes.",
+            "example" : 2048,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "format" : {
+            "$ref" : "#/components/schemas/QuickTranslationFormat",
+            "description" : "File format, detected from the file name.",
+            "example" : "STANDARD_JSON"
+          },
+          "is_source_language_detected" : {
+            "description" : "Whether the source language was detected rather than given.",
+            "example" : true,
+            "type" : "boolean"
+          },
+          "name" : {
+            "description" : "File name as uploaded.",
+            "example" : "messages.json",
+            "type" : "string"
+          },
+          "source_language_code" : {
+            "description" : "Language the file would be translated from: the given one, or the detected one. Null when it could not be detected; starting then requires `source_language_code`.",
+            "example" : "en",
+            "type" : [ "string", "null" ]
+          },
+          "word_count" : {
+            "description" : "Number of words to translate in the file.",
+            "example" : 350,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "file_size_bytes", "format", "is_source_language_detected", "name", "source_language_code", "word_count" ],
+        "type" : "object"
+      },
+      "QuickTranslationFailure" : {
+        "description" : "Why a translated file could not be produced:\n  - UPLOAD_FAILED: the source file could not be stored\n  - LINA_UNAVAILABLE: the LINA is no longer available\n  - CREDIT_LIMIT_REACHED: the workspace reached its AI credit limit\n  - CONFIGURATION_REQUIRED: a linguistic engine of the LINA needs configuration\n  - PROVIDER_ACTION_REQUIRED: the engine's provider needs action in the provider's account\n  - ENGINE_UNAVAILABLE: the engine's provider was temporarily unavailable\n  - LANGUAGE_PAIR_UNSUPPORTED: no engine of the LINA supports the language pair\n  - INCOMPLETE_TRANSLATION: some texts of the file stayed untranslated\n  - ENGINE_ERROR: the linguistic engine failed\n  - OUTPUT_UPLOAD_FAILED: the translated file could not be stored\n  - PROCESSING_FAILED: the file could not be processed\n",
+        "enum" : [ "UPLOAD_FAILED", "LINA_UNAVAILABLE", "CREDIT_LIMIT_REACHED", "CONFIGURATION_REQUIRED", "PROVIDER_ACTION_REQUIRED", "ENGINE_UNAVAILABLE", "LANGUAGE_PAIR_UNSUPPORTED", "INCOMPLETE_TRANSLATION", "ENGINE_ERROR", "OUTPUT_UPLOAD_FAILED", "PROCESSING_FAILED" ],
+        "type" : "string"
+      },
+      "QuickTranslationFile" : {
+        "description" : "A source file of a Quick Translation.",
+        "properties" : {
+          "file_size_bytes" : {
+            "description" : "Size of the file in bytes.",
+            "example" : 2048,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "format" : {
+            "$ref" : "#/components/schemas/QuickTranslationFormat",
+            "description" : "File format, detected from the file name.",
+            "example" : "STANDARD_JSON"
+          },
+          "id" : {
+            "description" : "Unique identifier of the source file.",
+            "example" : "qtf_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+            "pattern" : "^qtf_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          },
+          "is_source_language_detected" : {
+            "description" : "Whether the source language was detected rather than given.",
+            "example" : true,
+            "type" : "boolean"
+          },
+          "name" : {
+            "description" : "File name as uploaded.",
+            "example" : "messages.json",
+            "type" : "string"
+          },
+          "source_language_code" : {
+            "description" : "Language the file is translated from.",
+            "example" : "en",
+            "type" : "string"
+          },
+          "word_count" : {
+            "description" : "Number of words to translate in the file.",
+            "example" : 350,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "file_size_bytes", "format", "id", "is_source_language_detected", "name", "source_language_code", "word_count" ],
+        "type" : "object"
+      },
+      "QuickTranslationFileFormat" : {
+        "description" : "A file format Quick Translation accepts through the API.",
+        "properties" : {
+          "extensions" : {
+            "description" : "File name extensions, without the dot, that a file of this format is recognized by.",
+            "example" : [ "json" ],
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "format" : {
+            "$ref" : "#/components/schemas/QuickTranslationFormat",
+            "description" : "The format.",
+            "example" : "STANDARD_JSON"
+          }
+        },
+        "required" : [ "extensions", "format" ],
+        "type" : "object"
+      },
+      "QuickTranslationFilter" : {
+        "additionalProperties" : false,
+        "description" : "The filter of a list: which items to return and in which order.",
+        "properties" : {
+          "sort" : {
+            "description" : "Fields to sort by, in order: `+` ascending, `-` descending.",
+            "items" : {
+              "enum" : [ "+quick_translation[created_at]", "-quick_translation[created_at]" ],
+              "type" : "string"
+            },
+            "maxItems" : 8,
+            "type" : "array"
+          },
+          "where" : {
+            "$ref" : "#/components/schemas/QuickTranslationFilterGroup"
+          }
+        },
+        "type" : "object"
+      },
+      "QuickTranslationFilterClause" : {
+        "additionalProperties" : false,
+        "description" : "A nested `_and`/`_or`, or one field with one operator.",
+        "maxProperties" : 1,
+        "minProperties" : 1,
+        "properties" : {
+          "_and" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationFilterClause"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "_or" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationFilterClause"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "quick_translation[created_at]" : {
+            "additionalProperties" : false,
+            "description" : "Exactly one operator of the field.",
+            "maxProperties" : 1,
+            "minProperties" : 1,
+            "properties" : {
+              "_eq" : {
+                "format" : "date-time",
+                "type" : "string"
+              },
+              "_gt" : {
+                "format" : "date-time",
+                "type" : "string"
+              },
+              "_gte" : {
+                "format" : "date-time",
+                "type" : "string"
+              },
+              "_lt" : {
+                "format" : "date-time",
+                "type" : "string"
+              },
+              "_lte" : {
+                "format" : "date-time",
+                "type" : "string"
+              },
+              "_nnull" : {
+                "description" : "Takes no value; send `true`.",
+                "enum" : [ true ],
+                "type" : "boolean"
+              },
+              "_null" : {
+                "description" : "Takes no value; send `true`.",
+                "enum" : [ true ],
+                "type" : "boolean"
+              },
+              "_within" : {
+                "description" : "The lower and the upper bound.",
+                "items" : {
+                  "format" : "date-time",
+                  "type" : "string"
+                },
+                "maxItems" : 2,
+                "minItems" : 2,
+                "type" : "array"
+              }
+            },
+            "type" : "object"
+          },
+          "quick_translation[id]" : {
+            "additionalProperties" : false,
+            "description" : "Exactly one operator of the field.",
+            "maxProperties" : 1,
+            "minProperties" : 1,
+            "properties" : {
+              "_eq" : {
+                "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "type" : "string"
+              },
+              "_in" : {
+                "items" : {
+                  "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              },
+              "_ne" : {
+                "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                "type" : "string"
+              },
+              "_nin" : {
+                "items" : {
+                  "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              }
+            },
+            "type" : "object"
+          },
+          "quick_translation[kind]" : {
+            "additionalProperties" : false,
+            "description" : "Exactly one operator of the field.",
+            "maxProperties" : 1,
+            "minProperties" : 1,
+            "properties" : {
+              "_eq" : {
+                "enum" : [ "FILES", "TEXT" ],
+                "type" : "string"
+              },
+              "_in" : {
+                "items" : {
+                  "enum" : [ "FILES", "TEXT" ],
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              },
+              "_ne" : {
+                "enum" : [ "FILES", "TEXT" ],
+                "type" : "string"
+              },
+              "_nin" : {
+                "items" : {
+                  "enum" : [ "FILES", "TEXT" ],
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              }
+            },
+            "type" : "object"
+          },
+          "quick_translation[origin]" : {
+            "additionalProperties" : false,
+            "description" : "Exactly one operator of the field.",
+            "maxProperties" : 1,
+            "minProperties" : 1,
+            "properties" : {
+              "_eq" : {
+                "enum" : [ "APP", "API", "AI_APP" ],
+                "type" : "string"
+              },
+              "_in" : {
+                "items" : {
+                  "enum" : [ "APP", "API", "AI_APP" ],
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              },
+              "_ne" : {
+                "enum" : [ "APP", "API", "AI_APP" ],
+                "type" : "string"
+              },
+              "_nin" : {
+                "items" : {
+                  "enum" : [ "APP", "API", "AI_APP" ],
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              }
+            },
+            "type" : "object"
+          },
+          "quick_translation[status]" : {
+            "additionalProperties" : false,
+            "description" : "Exactly one operator of the field.",
+            "maxProperties" : 1,
+            "minProperties" : 1,
+            "properties" : {
+              "_eq" : {
+                "enum" : [ "QUEUED", "PROCESSING", "SUCCEEDED", "PARTIALLY_SUCCEEDED", "FAILED" ],
+                "type" : "string"
+              },
+              "_in" : {
+                "items" : {
+                  "enum" : [ "QUEUED", "PROCESSING", "SUCCEEDED", "PARTIALLY_SUCCEEDED", "FAILED" ],
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              },
+              "_ne" : {
+                "enum" : [ "QUEUED", "PROCESSING", "SUCCEEDED", "PARTIALLY_SUCCEEDED", "FAILED" ],
+                "type" : "string"
+              },
+              "_nin" : {
+                "items" : {
+                  "enum" : [ "QUEUED", "PROCESSING", "SUCCEEDED", "PARTIALLY_SUCCEEDED", "FAILED" ],
+                  "type" : "string"
+                },
+                "minItems" : 1,
+                "type" : "array"
+              }
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "QuickTranslationFilterGroup" : {
+        "additionalProperties" : false,
+        "description" : "Exactly one of `_and` and `_or`, with the clauses it combines.",
+        "maxProperties" : 1,
+        "minProperties" : 1,
+        "properties" : {
+          "_and" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationFilterClause"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          },
+          "_or" : {
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationFilterClause"
+            },
+            "minItems" : 1,
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "QuickTranslationFormat" : {
+        "description" : "File format of a Quick Translation file, detected from its name. `GET /v2/quick-translations/formats` lists the formats the API accepts with their file name extensions.",
+        "enum" : [ "STANDARD_TXT", "STANDARD_MARKDOWN", "GENERIC_JSON", "STANDARD_JSON", "ANGULAR_TRANSLATE_JSON", "CHROME_I18N_JSON", "GO_I18N_JSON", "I18NEXT_JSON", "REACT_INTL_JSON", "VUE_I18N_JSON", "STORYBLOK_JSON", "STANDARD_ARB", "GENERIC_XML", "ANDROID_XML", "IOS_STRINGS", "IOS_STRINGSDICT", "STANDARD_PROPERTIES", "STANDARD_INI", "DEFINE_PHP", "GETTEXT_PO", "QT_LINGUIST_TS", "TWINE_TXT", "RAILS_YAML", "SYMFONY_YAML", "WINDOWS_RESX", "SUBTITLE_SRT", "SUBTITLE_VTT", "STANDARD_XLIFF", "STANDARD_XLIFF_2", "DOCX", "PPTX", "ODT", "ODP", "XLSX", "XLSM", "CSV", "JPEG", "PNG" ],
+        "type" : "string"
+      },
+      "QuickTranslationFormats" : {
+        "description" : "What a Quick Translation accepts through the API: its file formats and limits. Computed, not a stored resource.",
+        "properties" : {
+          "formats" : {
+            "description" : "The accepted file formats.",
+            "example" : [ {
+              "extensions" : [ "json" ],
+              "format" : "STANDARD_JSON"
+            } ],
+            "items" : {
+              "$ref" : "#/components/schemas/QuickTranslationFileFormat"
+            },
+            "type" : "array"
+          },
+          "max_files" : {
+            "description" : "Most files one Quick Translation translates.",
+            "example" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "max_target_languages" : {
+            "description" : "Most target languages one Quick Translation translates into.",
+            "example" : 20,
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "max_total_bytes" : {
+            "description" : "Largest total size of the files of one Quick Translation, in bytes.",
+            "example" : 52428800,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "object_type" : {
+            "description" : "Always `QUICK_TRANSLATION_FORMATS`.",
+            "enum" : [ "QUICK_TRANSLATION_FORMATS" ],
+            "example" : "QUICK_TRANSLATION_FORMATS",
+            "type" : "string"
+          }
+        },
+        "required" : [ "formats", "max_files", "max_target_languages", "max_total_bytes", "object_type" ],
+        "type" : "object"
+      },
+      "QuickTranslationJob" : {
+        "description" : "A Quick Translation scheduled for asynchronous processing.",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/QuickTranslation",
+            "description" : "The Quick Translation this job is processing."
+          },
+          "job_type" : {
+            "description" : "Always `QUICK_TRANSLATION`.",
+            "enum" : [ "QUICK_TRANSLATION" ],
+            "example" : "QUICK_TRANSLATION",
+            "type" : "string"
+          },
+          "object_type" : {
+            "description" : "Always `JOB`.",
+            "enum" : [ "JOB" ],
+            "example" : "JOB",
+            "type" : "string"
+          }
+        },
+        "required" : [ "data", "job_type", "object_type" ],
+        "type" : "object"
+      },
+      "QuickTranslationKind" : {
+        "description" : "What the Quick Translation translates:\n  - FILES: uploaded files, translated in the background\n  - TEXT: texts translated right away (`POST /v2/linas/{linaId}/translate`), kept as a file of their own\n",
+        "enum" : [ "FILES", "TEXT" ],
+        "type" : "string"
+      },
+      "QuickTranslationOrigin" : {
+        "description" : "Where the Quick Translation was started:\n  - APP: in LingoHub\n  - API: through the API\n  - AI_APP: by an AI app connected to LingoHub\n",
+        "enum" : [ "APP", "API", "AI_APP" ],
+        "type" : "string"
+      },
+      "QuickTranslationOutput" : {
+        "description" : "The translation of one source file into one target language.",
+        "properties" : {
+          "content_url" : {
+            "description" : "Where to download the translated file: request it with the API key, and it redirects (302) to a download link valid for 10 minutes. Null unless the translation SUCCEEDED.",
+            "example" : "https://api.lingohub.com/v2/quick-translations/qtr_0197c8f2-5a6b-7cde-8f12-3456789abcde/outputs/qto_0197c8f2-5a6b-7cde-8f12-3456789abcde/content",
+            "type" : [ "string", "null" ]
+          },
+          "credits_used" : {
+            "description" : "AI credits the translation used.",
+            "example" : 120,
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "failure" : {
+            "description" : "Why the translation failed; null when it did not fail.",
+            "example" : "CREDIT_LIMIT_REACHED",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/QuickTranslationFailure"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "file_id" : {
+            "description" : "Unique identifier of the source file it translates.",
+            "example" : "qtf_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+            "pattern" : "^qtf_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          },
+          "file_name" : {
+            "description" : "File name of the translated file; null until it is ready.",
+            "example" : "messages_de.json",
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "description" : "Unique identifier of the translated file.",
+            "example" : "qto_0197c8f2-5a6b-7cde-8f12-3456789abcde",
+            "pattern" : "^qto_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/QuickTranslationOutputStatus",
+            "description" : "Current status of the translation.",
+            "example" : "SUCCEEDED"
+          },
+          "target_language_code" : {
+            "description" : "Language the file is translated into.",
+            "example" : "de",
+            "type" : "string"
+          }
+        },
+        "required" : [ "content_url", "credits_used", "failure", "file_id", "file_name", "id", "status", "target_language_code" ],
+        "type" : "object"
+      },
+      "QuickTranslationOutputStatus" : {
+        "description" : "QUEUED and PROCESSING are pending. SUCCEEDED: the translated file can be downloaded. FAILED: see failure.",
+        "enum" : [ "QUEUED", "PROCESSING", "SUCCEEDED", "FAILED" ],
+        "type" : "string"
+      },
+      "QuickTranslationStatus" : {
+        "description" : "QUEUED and PROCESSING are pending. SUCCEEDED: every translated file is ready. PARTIALLY_SUCCEEDED: some translated files are ready, others failed (see each output's failure). FAILED: no translated file could be produced.",
+        "enum" : [ "QUEUED", "PROCESSING", "SUCCEEDED", "PARTIALLY_SUCCEEDED", "FAILED" ],
+        "type" : "string"
+      },
       "RequiredPermission" : {
         "description" : "The permission the API key lacks, in the vocabulary of the API key permission settings.",
         "properties" : {
@@ -19036,11 +19811,6 @@
             "pattern" : "^seg_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
             "type" : "string"
           },
-          "is_not_translatable" : {
-            "description" : "Whether the segment is excluded from translation.",
-            "example" : false,
-            "type" : "boolean"
-          },
           "is_plural" : {
             "description" : "Whether the segment has plural forms.",
             "example" : false,
@@ -19055,14 +19825,6 @@
               "type" : "string"
             },
             "type" : "array"
-          },
-          "not_translatable_reason" : {
-            "description" : "Why the segment is not translatable: `RESOURCE_FILE` when the imported file marks it (Android XML, Rails YAML, iOS String Catalog, XLIFF 2), `EDITOR` when someone marked it in LingoHub. Null when it is translatable.",
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/NotTranslatableReason"
-            }, {
-              "type" : "null"
-            } ]
           },
           "object_type" : {
             "description" : "Always `SEGMENT`.",
@@ -19116,7 +19878,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "created_at", "description", "id", "is_not_translatable", "is_plural", "label_ids", "not_translatable_reason", "object_type", "stack_id", "texts", "updated_at" ],
+        "required" : [ "created_at", "description", "id", "is_plural", "label_ids", "object_type", "stack_id", "texts", "updated_at" ],
         "type" : "object"
       },
       "SegmentCollection" : {
@@ -19128,10 +19890,8 @@
               "created_at" : "2026-09-29T00:00:00.123Z",
               "description" : "Label on the sign-in button",
               "id" : "seg_0197c8f2-5a6b-7cde-8f12-3456789abcde",
-              "is_not_translatable" : false,
               "is_plural" : false,
               "label_ids" : [ "la_0197c8f2-5a6b-7cde-8f12-3456789abcde" ],
-              "not_translatable_reason" : "RESOURCE_FILE",
               "object_type" : "SEGMENT",
               "stack_id" : "stack_0197c8f2-5a6b-7cde-8f12-3456789abcde",
               "texts" : {
@@ -20123,10 +20883,8 @@
               "created_at" : "2026-09-29T00:00:00.123Z",
               "description" : "Label on the sign-in button",
               "id" : "seg_0197c8f2-5a6b-7cde-8f12-3456789abcde",
-              "is_not_translatable" : false,
               "is_plural" : false,
               "label_ids" : [ "la_0197c8f2-5a6b-7cde-8f12-3456789abcde" ],
-              "not_translatable_reason" : "RESOURCE_FILE",
               "object_type" : "SEGMENT",
               "stack_id" : "stack_0197c8f2-5a6b-7cde-8f12-3456789abcde",
               "texts" : {
@@ -20276,11 +21034,26 @@
       "SetAutomationCondition" : {
         "additionalProperties" : false,
         "description" : "Request body to replace the corresponding automation rule configuration.",
+        "example" : {
+          "mode" : "CONTAINS",
+          "status" : null,
+          "subject" : "TEXT",
+          "value" : "draft"
+        },
         "properties" : {
           "mode" : {
             "$ref" : "#/components/schemas/AutomationMatchMode",
             "description" : "Plain-text matching mode, never a regular expression.",
             "example" : "CONTAINS"
+          },
+          "status" : {
+            "description" : "Status a STATUS, PREVIOUS_STATUS or SOURCE_STATUS condition compares with; absent or null for every other subject.",
+            "example" : "NOT_TRANSLATABLE",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TextStatus"
+            }, {
+              "type" : "null"
+            } ]
           },
           "subject" : {
             "$ref" : "#/components/schemas/AutomationConditionSubject",
@@ -20395,6 +21168,7 @@
             "description" : "Conditions applied independently to each acted-on text.",
             "example" : [ {
               "mode" : "CONTAINS",
+              "status" : null,
               "subject" : "TEXT",
               "value" : "draft"
             } ],
@@ -20743,6 +21517,7 @@
             "description" : "All trigger conditions must match.",
             "example" : [ {
               "mode" : "CONTAINS",
+              "status" : null,
               "subject" : "TEXT",
               "value" : "draft"
             } ],
@@ -20965,6 +21740,15 @@
               "type" : "null"
             } ]
           },
+          "script" : {
+            "description" : "The script the language is to be written in. Only for languages written in more than one script (Serbian, Bosnian, Azerbaijani, Uzbek, Kazakh, Punjabi, ...), and only a script the language is written in; others reject it with `not_supported`. A script in the language code (`sr-Latn`) takes precedence.",
+            "example" : "LATIN",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/StyleGuideScript"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "time_format" : {
             "description" : "Preferred time format for this language.",
             "example" : "TIME_24H",
@@ -21159,6 +21943,7 @@
             "description" : "All trigger conditions must match.",
             "example" : [ {
               "mode" : "CONTAINS",
+              "status" : null,
               "subject" : "TEXT",
               "value" : "draft"
             } ],
@@ -21244,6 +22029,7 @@
               },
               "conditions" : [ {
                 "mode" : "CONTAINS",
+                "status" : null,
                 "subject" : "TEXT",
                 "value" : "draft"
               } ],
@@ -23377,6 +24163,15 @@
               "type" : "null"
             } ]
           },
+          "script" : {
+            "description" : "The script the language is to be written in, for a language written in more than one script.",
+            "example" : "LATIN",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/StyleGuideScript"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "style_guide_id" : {
             "description" : "Unique identifier of the style guide the rules belong to.",
             "example" : "sg_0197c8f2-5a6b-7cde-8f12-3456789abcde",
@@ -23408,7 +24203,7 @@
             } ]
           }
         },
-        "required" : [ "created_at", "date_format", "decimal_separator", "formality", "gender_inclusiveness", "grouping_separator", "honorific_level_japanese", "honorific_level_korean", "language_code", "language_complexity", "object_type", "oxford_comma", "quotes_format", "style_guide_id", "time_format", "updated_at", "voice" ],
+        "required" : [ "created_at", "date_format", "decimal_separator", "formality", "gender_inclusiveness", "grouping_separator", "honorific_level_japanese", "honorific_level_korean", "language_code", "language_complexity", "object_type", "oxford_comma", "quotes_format", "script", "style_guide_id", "time_format", "updated_at", "voice" ],
         "type" : "object"
       },
       "StyleGuideLanguageVariant" : {
@@ -23523,6 +24318,11 @@
         },
         "required" : [ "age_group", "audience", "domain", "formality", "grammatical_person", "language_complexity", "literal_translation", "text_type", "vocabulary_type", "voice" ],
         "type" : "object"
+      },
+      "StyleGuideScript" : {
+        "description" : "The script a language written in more than one script is to be written in, e.g. Latin or Cyrillic for Serbian.",
+        "enum" : [ "NOT_SPECIFIED", "LATIN", "CYRILLIC", "ARABIC", "DEVANAGARI", "GURMUKHI", "KANNADA", "MONGOLIAN", "OL_CHIKI" ],
+        "type" : "string"
       },
       "StyleGuideTextType" : {
         "description" : "Defines the specific type of text being processed, which helps in applying the correct style, tone, and formatting rules.",
@@ -24377,14 +25177,14 @@
             "type" : "string"
           },
           "texts" : {
-            "description" : "One to ten plain texts; `results[i]` of the response belongs to `texts[i]`. Whitespace is kept, and no file format or placeholders are assumed. The same text may be listed more than once.",
+            "description" : "One to fifty plain texts; `results[i]` of the response belongs to `texts[i]`. Whitespace is kept, and no file format or placeholders are assumed. The same text may be listed more than once.",
             "example" : [ "Hello", "Checkout" ],
             "items" : {
               "maxLength" : 4096,
               "minLength" : 0,
               "type" : "string"
             },
-            "maxItems" : 10,
+            "maxItems" : 50,
             "minItems" : 1,
             "type" : "array"
           }
@@ -24963,6 +25763,13 @@
               "is_enabled" : true
             }
           },
+          "script" : {
+            "$ref" : "#/components/schemas/UpdateLinaQualityRuleSettings",
+            "description" : "Changes to the script rule.",
+            "example" : {
+              "is_enabled" : true
+            }
+          },
           "terminology" : {
             "$ref" : "#/components/schemas/UpdateLinaQualityRuleSettings",
             "description" : "Changes to the terminology rule.",
@@ -25420,11 +26227,6 @@
             "description" : "Note for translators. A LINA with an AI engine reads it too when its `context.is_segments_enabled` is on; LingoHub-managed LINAs always do. Null clears it.",
             "example" : "Label on the sign-in button",
             "type" : [ "string", "null" ]
-          },
-          "is_not_translatable" : {
-            "description" : "Whether the segment is excluded from translation.",
-            "example" : false,
-            "type" : "boolean"
           },
           "is_plural" : {
             "description" : "Whether the segment has plural forms. The formats of all its files must allow it. Becoming singular keeps the OTHER form and removes the other plural forms in all languages.",
@@ -28504,7 +29306,7 @@
               }
             }
           },
-          "description" : "Filters and sorts the list: URL-encoded JSON of the schema `AuditLogFilter`. `where` holds exactly one `_and` or `_or` with an array of clauses; a clause is another `_and`/`_or` or a field with exactly one operator. `sort` lists fields with `+` (ascending) or `-` (descending). An unsupported field, operator or value answers `400 invalid_filter` with a pointer into the filter.\n\n| Field | Type | Operators | Sort |\n|---|---|---|---|\n| `audit_log[actor_id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[actor_type]` | LINGOHUB_ROBOT \\| USER \\| API_KEY \\| LINA | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[category]` | WORKSPACES \\| TMS \\| MARKETPLACE \\| API \\| MEMBERS \\| LABELS \\| PROJECTS \\| USERS | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[created_at]` | timestamp | `_eq` `_lt` `_gt` `_lte` `_gte` `_within` `_null` `_nnull` | yes |\n| `audit_log[event]` | CREATE \\| UPDATE \\| DELETE \\| RENAME \\| IMPORT \\| EXPORT \\| DEACTIVATE \\| ACTIVATE \\| CANCEL \\| RENEW \\| APPROVE \\| FAIL \\| ACCEPT \\| DECLINE \\| TRANSFER \\| RESET \\| CONFIRM \\| ENABLE \\| DISABLE \\| SCHEDULE | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[project_id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[project_name]` | text | `_eq` `_ne` `_like` `_nlike` `_ilike` `_nilike` `_contains` `_ncontains` `_icontains` `_nicontains` `_starts` `_ends` `_blank` `_nblank` | – |\n| `audit_log[request_id]` | uuid | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[target]` | GENERAL \\| PROFILE \\| PROFILE_URL \\| SUBSCRIPTION \\| BILLING_INFOS \\| PAYMENT_INFOS \\| INVOICES \\| PAYMENTS \\| GLOSSARIES \\| TRANSLATION_MEMORIES \\| STYLE_GUIDES \\| ORDERS \\| KEYS \\| WEBHOOKS \\| INVITATION \\| PERMISSION \\| ROLE \\| LOCALES \\| RESOURCES \\| PACKAGES \\| BACKUPS \\| PRE_TRANSLATION \\| INTEGRATIONS \\| API_LOGS \\| STACK \\| LINA \\| AUDIT_LOGS \\| SEGMENT_TEXT_EDITS \\| WORK_LOGS \\| PASSWORD \\| WORKSPACE \\| TWO_FACTOR \\| TEXT_PROCESSINGS \\| SETTINGS \\| BRANCHES | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[updated_at]` | timestamp | `_eq` `_lt` `_gt` `_lte` `_gte` `_within` `_null` `_nnull` | yes |\n",
+          "description" : "Filters and sorts the list: URL-encoded JSON of the schema `AuditLogFilter`. `where` holds exactly one `_and` or `_or` with an array of clauses; a clause is another `_and`/`_or` or a field with exactly one operator. `sort` lists fields with `+` (ascending) or `-` (descending). An unsupported field, operator or value answers `400 invalid_filter` with a pointer into the filter.\n\n| Field | Type | Operators | Sort |\n|---|---|---|---|\n| `audit_log[actor_id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[actor_type]` | LINGOHUB_ROBOT \\| USER \\| API_KEY \\| LINA | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[category]` | WORKSPACES \\| TMS \\| MARKETPLACE \\| API \\| MEMBERS \\| LABELS \\| PROJECTS \\| USERS | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[created_at]` | timestamp | `_eq` `_lt` `_gt` `_lte` `_gte` `_within` `_null` `_nnull` | yes |\n| `audit_log[event]` | CREATE \\| UPDATE \\| DELETE \\| RENAME \\| IMPORT \\| EXPORT \\| DEACTIVATE \\| ACTIVATE \\| CANCEL \\| RENEW \\| APPROVE \\| FAIL \\| ACCEPT \\| DECLINE \\| TRANSFER \\| RESET \\| CONFIRM \\| ENABLE \\| DISABLE \\| SCHEDULE | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[project_id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[project_name]` | text | `_eq` `_ne` `_like` `_nlike` `_ilike` `_nilike` `_contains` `_ncontains` `_icontains` `_nicontains` `_starts` `_ends` `_blank` `_nblank` | – |\n| `audit_log[request_id]` | uuid | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[target]` | GENERAL \\| PROFILE \\| PROFILE_URL \\| SUBSCRIPTION \\| BILLING_INFOS \\| PAYMENT_INFOS \\| INVOICES \\| PAYMENTS \\| GLOSSARIES \\| TRANSLATION_MEMORIES \\| STYLE_GUIDES \\| ORDERS \\| KEYS \\| WEBHOOKS \\| INVITATION \\| PERMISSION \\| ROLE \\| LOCALES \\| RESOURCES \\| PACKAGES \\| BACKUPS \\| PRE_TRANSLATION \\| INTEGRATIONS \\| API_LOGS \\| STACK \\| LINA \\| AUDIT_LOGS \\| SEGMENT_TEXT_EDITS \\| WORK_LOGS \\| PASSWORD \\| WORKSPACE \\| TWO_FACTOR \\| TEXT_PROCESSINGS \\| SETTINGS \\| SECURITY \\| BRANCHES | `_eq` `_ne` `_in` `_nin` | – |\n| `audit_log[updated_at]` | timestamp | `_eq` `_lt` `_gt` `_lte` `_gte` `_within` `_null` `_nnull` | yes |\n",
           "in" : "query",
           "name" : "filter",
           "required" : false
@@ -30418,7 +31220,7 @@
                 }
               }
             },
-            "description" : "The project has no git integration (`git_integration_not_configured`), the branch is not bound to a git branch (`branch_git_integration_not_configured`), or the git provider refuses it access (`git_integration_unauthorized`). The branch has not completed initialization (`branch_not_ready`); poll its initialization_status before retrying. An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
+            "description" : "The project has no git integration (`git_integration_not_configured`), the branch is not bound to a git branch (`branch_git_integration_not_configured`), the git provider refuses it access (`git_integration_unauthorized`), or LingoHub doesn't connect to the self-hosted `provider_url` of the GitLab connection, because it isn't HTTPS or doesn't resolve to a public address (`conflict`). The branch has not completed initialization (`branch_not_ready`); poll its initialization_status before retrying. An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -30608,7 +31410,7 @@
                 }
               }
             },
-            "description" : "The project has no git integration (`git_integration_not_configured`), the branch is not bound to a git branch (`branch_git_integration_not_configured`), or the git provider refuses it access (`git_integration_unauthorized`). The branch has not completed initialization (`branch_not_ready`); poll its initialization_status before retrying. An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
+            "description" : "The project has no git integration (`git_integration_not_configured`), the branch is not bound to a git branch (`branch_git_integration_not_configured`), the git provider refuses it access (`git_integration_unauthorized`), or LingoHub doesn't connect to the self-hosted `provider_url` of the GitLab connection, because it isn't HTTPS or doesn't resolve to a public address (`conflict`). The branch has not completed initialization (`branch_not_ready`); poll its initialization_status before retrying. An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -37933,7 +38735,7 @@
                 }
               }
             },
-            "description" : "`git_integration_unauthorized`: the git host refused the connection's credentials, or the GitHub App installation is suspended or uninstalled.",
+            "description" : "`git_integration_unauthorized`: GitLab refused the connection's credentials. `conflict`: LingoHub doesn't connect to the connection's self-hosted `provider_url`, because it isn't HTTPS or doesn't resolve to a public address; set another one with setIntegrationAuthenticationCredentials.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -38114,7 +38916,7 @@
                 }
               }
             },
-            "description" : "`git_integration_unauthorized`: the git host refused the connection's credentials, or the GitHub App installation is suspended or uninstalled.",
+            "description" : "`git_integration_unauthorized`: GitLab refused the connection's credentials. `conflict`: LingoHub doesn't connect to the connection's self-hosted `provider_url`, because it isn't HTTPS or doesn't resolve to a public address; set another one with setIntegrationAuthenticationCredentials.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -38262,7 +39064,7 @@
                 }
               }
             },
-            "description" : "`git_integration_unauthorized`: the git host refused the connection's credentials, or the GitHub App installation is suspended or uninstalled.",
+            "description" : "`git_integration_unauthorized`: GitLab refused the connection's credentials. `conflict`: LingoHub doesn't connect to the connection's self-hosted `provider_url`, because it isn't HTTPS or doesn't resolve to a public address; set another one with setIntegrationAuthenticationCredentials.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -41259,9 +42061,416 @@
         "tags" : [ "LINAs" ]
       }
     },
+    "/v2/linas/{linaId}/quick-translations" : {
+      "post" : {
+        "description" : "Uploads files and translates them with the LINA into every target language in the background, outside of any project (multipart upload, plain form fields). Returns 202 with the Quick Translation; poll it at the URL in the `Location` header while QUEUED or PROCESSING, then download each translated file from its output's `content_url`. The translation uses the LINA's linguistic engines, glossary, style guide and translation memory and charges the workspace's AI credits as it goes; `POST /v2/linas/{linaId}/quick-translations/estimate` tells the cost first. The Quick Translation, its files and translations are kept for 30 days in the workspace's Quick Translation history (`origin` `API`), attributed to the key's user when the key acts for a user and to the key otherwise. Use the same Idempotency-Key when retrying an upload whose response was lost to recover the original Quick Translation instead of starting another one. Requires workspace-level Quick Translation write permission.",
+        "operationId" : "createQuickTranslation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "linaId",
+          "required" : true,
+          "schema" : {
+            "description" : "Public id composed of the resource type prefix and its UUID.",
+            "pattern" : "^lina_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Optional. A unique key of 1 to 255 characters, such as a UUID, for best-effort retry protection. A retry with the same key and request returns the stored success, marked `Idempotent-Replayed: true`, instead of running again; if none was stored, for example after a server error, it returns `409 idempotency_outcome_unknown`. Once the stored key expires (24 hours by default) or is lost, the request runs again. A different request with the same key fails with `422 idempotency_key_mismatch`, and a retry while the first still runs with `409 idempotency_key_in_use`. See [Safe retries](https://developers.lingohub.com/docs/api-v2-safe-retries#idempotency-keys-for-post-requests).",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 255,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "ai_context" : {
+                    "description" : "Context for the LINA about the files, such as their audience or tone; at most 4096 characters.",
+                    "example" : "Texts of a banking app; keep the tone formal.",
+                    "maxLength" : 4096,
+                    "type" : "string"
+                  },
+                  "file" : {
+                    "description" : "The files to translate: one `file` part per file, at most 20 files and 50 MiB together. The format is detected from each file name; `GET /v2/quick-translations/formats` lists the formats. Images are not accepted: their recognized text needs a review, which only LingoHub's Quick Translation offers.",
+                    "items" : {
+                      "format" : "binary",
+                      "type" : "string"
+                    },
+                    "type" : "array"
+                  },
+                  "source_language_code" : {
+                    "description" : "Locale code of the language every file is translated from. Omit it to detect the language of each file.",
+                    "example" : "en",
+                    "type" : "string"
+                  },
+                  "target_language_codes" : {
+                    "description" : "Locale codes of the languages to translate into, separated by commas; at most 20.",
+                    "example" : "de,fr-FR",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file", "target_language_codes" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuickTranslationJob"
+                }
+              }
+            },
+            "description" : "Quick Translation accepted for processing.",
+            "headers" : {
+              "Idempotent-Replayed" : {
+                "$ref" : "#/components/headers/Idempotent-Replayed"
+              },
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The `file` or `target_language_codes` field is missing.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "LINA not found.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The LINA cannot translate: it is disabled or restricted, or has no linguistic engine (`conflict`). An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              },
+              "Retry-After" : {
+                "description" : "Seconds to wait for an in-progress keyed request; absent for other conflicts.",
+                "schema" : {
+                  "format" : "int32",
+                  "type" : "integer"
+                }
+              }
+            }
+          },
+          "413" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The upload exceeds the maximum size.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "A form field is invalid; `errors` names it. `file` breaks a limit (`maxItems`, `file_too_large`); `file[n]`, the file at position n, is empty (`file_empty`), of an unsupported format (`unsupported_file_extension`), an image or without text to translate (`not_supported`), or has a text longer than a LINA translates (`maxLength`). `target_language_codes` is not a list of locale codes (`format`, `minItems`, `maxItems`, `uniqueItems`) or names a language the LINA cannot translate into (`not_supported`). `source_language_code` is not a locale code (`format`); a source language a file cannot be translated from is reported on that file. `ai_context` is too long (`maxLength`).",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Create a Quick Translation",
+        "tags" : [ "Quick Translations" ]
+      }
+    },
+    "/v2/linas/{linaId}/quick-translations/estimate" : {
+      "post" : {
+        "description" : "Tells what translating the files with the LINA would translate and cost, with the same form fields as creating a Quick Translation. Nothing is stored, translated or charged. Optional: creating a Quick Translation does not require an estimate. Requires workspace-level Quick Translation write permission.",
+        "operationId" : "estimateQuickTranslation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "linaId",
+          "required" : true,
+          "schema" : {
+            "description" : "Public id composed of the resource type prefix and its UUID.",
+            "pattern" : "^lina_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          }
+        }, {
+          "description" : "Optional. A unique key of 1 to 255 characters, such as a UUID, for best-effort retry protection. A retry with the same key and request returns the stored success, marked `Idempotent-Replayed: true`, instead of running again; if none was stored, for example after a server error, it returns `409 idempotency_outcome_unknown`. Once the stored key expires (24 hours by default) or is lost, the request runs again. A different request with the same key fails with `422 idempotency_key_mismatch`, and a retry while the first still runs with `409 idempotency_key_in_use`. See [Safe retries](https://developers.lingohub.com/docs/api-v2-safe-retries#idempotency-keys-for-post-requests).",
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 255,
+            "minLength" : 1,
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "ai_context" : {
+                    "description" : "Context for the LINA about the files, such as their audience or tone; at most 4096 characters.",
+                    "example" : "Texts of a banking app; keep the tone formal.",
+                    "maxLength" : 4096,
+                    "type" : "string"
+                  },
+                  "file" : {
+                    "description" : "The files to translate: one `file` part per file, at most 20 files and 50 MiB together. The format is detected from each file name; `GET /v2/quick-translations/formats` lists the formats. Images are not accepted: their recognized text needs a review, which only LingoHub's Quick Translation offers.",
+                    "items" : {
+                      "format" : "binary",
+                      "type" : "string"
+                    },
+                    "type" : "array"
+                  },
+                  "source_language_code" : {
+                    "description" : "Locale code of the language every file is translated from. Omit it to detect the language of each file.",
+                    "example" : "en",
+                    "type" : "string"
+                  },
+                  "target_language_codes" : {
+                    "description" : "Locale codes of the languages to translate into, separated by commas; at most 20.",
+                    "example" : "de,fr-FR",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file", "target_language_codes" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuickTranslationEstimate"
+                }
+              }
+            },
+            "description" : "Estimate calculated.",
+            "headers" : {
+              "ETag" : {
+                "$ref" : "#/components/headers/ETag"
+              },
+              "Idempotent-Replayed" : {
+                "$ref" : "#/components/headers/Idempotent-Replayed"
+              },
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The `file` or `target_language_codes` field is missing.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "LINA not found.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The LINA cannot translate: it is disabled or restricted, or has no linguistic engine (`conflict`). An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              },
+              "Retry-After" : {
+                "description" : "Seconds to wait for an in-progress keyed request; absent for other conflicts.",
+                "schema" : {
+                  "format" : "int32",
+                  "type" : "integer"
+                }
+              }
+            }
+          },
+          "413" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The upload exceeds the maximum size.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "A form field is invalid; `errors` names it. `file` breaks a limit (`maxItems`, `file_too_large`); `file[n]`, the file at position n, is empty (`file_empty`), of an unsupported format (`unsupported_file_extension`), an image or without text to translate (`not_supported`), or has a text longer than a LINA translates (`maxLength`). `target_language_codes` is not a list of locale codes (`format`, `minItems`, `maxItems`, `uniqueItems`) or names a language the LINA cannot translate into (`not_supported`). `source_language_code` is not a locale code (`format`); a source language a file cannot be translated from is reported on that file. `ai_context` is too long (`maxLength`).",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Estimate a Quick Translation",
+        "tags" : [ "Quick Translations" ]
+      }
+    },
     "/v2/linas/{linaId}/translate" : {
       "post" : {
-        "description" : "Translates up to ten plain texts with the LINA right away, outside any project, using its engines and its glossary, style guide and translation-memory context. Nothing is stored. Results come back in the order of `texts`; check `is_translated` on every item, because a 200 can contain failed texts (`failure` says why, e.g. `CREDIT_LIMIT_REACHED`). Costs AI credits. LINAs restricted to stacks can't be used here. Retry with the same Idempotency-Key to avoid paying twice. Requires workspace-level AI translation management permission.",
+        "description" : "Translates up to fifty plain texts with the LINA right away, outside any project, using its engines and its glossary, style guide and translation-memory context. Results come back in the order of `texts`; check `is_translated` on every item, because a 200 can contain failed texts (`failure` says why, e.g. `CREDIT_LIMIT_REACHED`). The texts and their translations are kept for 30 days as a Quick Translation in the workspace's history; a personal key records them as its owner's. Costs AI credits. LINAs restricted to stacks can't be used here. Retry with the same Idempotency-Key to avoid paying twice. Requires workspace-level Quick Translation write permission.",
         "operationId" : "translateLina",
         "parameters" : [ {
           "in" : "path",
@@ -41691,7 +42900,7 @@
     },
     "/v2/members/{memberId}" : {
       "delete" : {
-        "description" : "Removes the member from the workspace. Their API keys are deactivated; their stack memberships and personal settings in this workspace are deleted; their language assignments are cleared, and stacks they were responsible for are handed to another member shortly after. The user account and the history of their work remain. Workspace and stack owners can't be removed here (409). A user's own API key can't remove that user (403). Requires workspace-level members management permission.",
+        "description" : "Removes the member from the workspace. Their API keys are deactivated; their stack memberships and personal settings in this workspace are deleted; their language assignments are cleared, and stacks they were responsible for are handed to another member shortly after. The user account and the history of their work remain. Workspace and stack owners can't be removed here (409). A member whose single sign-on identity provider decides their membership gets it back at their next sign-in while the identity provider still grants them access. A user's own API key can't remove that user (403). Requires workspace-level members management permission.",
         "operationId" : "deleteMember",
         "parameters" : [ {
           "in" : "path",
@@ -41836,7 +43045,7 @@
         "tags" : [ "Members" ]
       },
       "patch" : {
-        "description" : "Changes the member's workspace role. Owners can't be changed and nobody can be made owner here. If the new role loses access, the member's language assignments it no longer covers are removed, stacks they were responsible for are handed to another member, and the people involved are notified. A user's own API key can't change that user's role. Requires workspace-level members management permission.",
+        "description" : "Changes the member's workspace role. Owners can't be changed and nobody can be made owner here, and the role of a member whose single sign-on identity provider decides it is changed there. If the new role loses access, the member's language assignments it no longer covers are removed, stacks they were responsible for are handed to another member, and the people involved are notified. A user's own API key can't change that user's role. Requires workspace-level members management permission.",
         "operationId" : "updateMember",
         "parameters" : [ {
           "in" : "path",
@@ -41913,7 +43122,7 @@
                 }
               }
             },
-            "description" : "The member is a workspace owner, or the request would make them one (`owner_membership_protected`).",
+            "description" : "The member is a workspace owner, or the request would make them one (`owner_membership_protected`), or the identity provider decides the member's role (`conflict`).",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -45223,7 +46432,7 @@
                 }
               }
             },
-            "description" : "`already_exists`: the project already has a git integration. `git_integration_unauthorized`: the git host refused the connection's credentials. `branch_not_ready`: the default branch is still being created. An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
+            "description" : "`already_exists`: the project already has a git integration. `git_integration_unauthorized`: the git host refused the connection's credentials. `branch_not_ready`: the default branch is still being created. `conflict`: LingoHub doesn't connect to the self-hosted `provider_url` of the GitLab connection, because it isn't HTTPS or doesn't resolve to a public address; set another one with setIntegrationAuthenticationCredentials. An unresolved request returns `idempotency_outcome_unknown` without Retry-After; inspect the affected resource before starting a new operation. A recent request with the same Idempotency-Key is still being processed (`idempotency_key_in_use`); retry after the number of seconds in the `Retry-After` header.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -48045,6 +49254,341 @@
         } ],
         "summary" : "Update project settings",
         "tags" : [ "Project Settings" ]
+      }
+    },
+    "/v2/quick-translations" : {
+      "get" : {
+        "description" : "Returns the workspace's Quick Translations of the last 30 days, newest first: those attributed to the key (to its user when the key acts for a user), or all of the workspace's with Quick Translation management permission. This includes the translations started in LingoHub, through the API and by AI apps (`origin`), and the texts translated with `POST /v2/linas/{linaId}/translate` (`kind` `TEXT`). Requires workspace-level Quick Translation view permission.",
+        "operationId" : "listQuickTranslations",
+        "parameters" : [ {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuickTranslationFilter"
+              }
+            }
+          },
+          "description" : "Filters and sorts the list: URL-encoded JSON of the schema `QuickTranslationFilter`. `where` holds exactly one `_and` or `_or` with an array of clauses; a clause is another `_and`/`_or` or a field with exactly one operator. `sort` lists fields with `+` (ascending) or `-` (descending). An unsupported field, operator or value answers `400 invalid_filter` with a pointer into the filter.\n\n| Field | Type | Operators | Sort |\n|---|---|---|---|\n| `quick_translation[created_at]` | timestamp | `_eq` `_lt` `_gt` `_lte` `_gte` `_within` `_null` `_nnull` | yes |\n| `quick_translation[id]` | id | `_eq` `_ne` `_in` `_nin` | – |\n| `quick_translation[kind]` | FILES \\| TEXT | `_eq` `_ne` `_in` `_nin` | – |\n| `quick_translation[origin]` | APP \\| API \\| AI_APP | `_eq` `_ne` `_in` `_nin` | – |\n| `quick_translation[status]` | QUEUED \\| PROCESSING \\| SUCCEEDED \\| PARTIALLY_SUCCEEDED \\| FAILED | `_eq` `_ne` `_in` `_nin` | – |\n",
+          "in" : "query",
+          "name" : "filter",
+          "required" : false
+        }, {
+          "description" : "Opaque pagination cursor from the `next_cursor` field of a previous response. Omit for the first page.",
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Maximum number of items to return per page (1-100).",
+          "example" : 20,
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuickTranslationCollection"
+                }
+              }
+            },
+            "description" : "Quick Translations retrieved successfully.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "Invalid cursor or request parameter.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "List Quick Translations",
+        "tags" : [ "Quick Translations" ]
+      }
+    },
+    "/v2/quick-translations/formats" : {
+      "get" : {
+        "description" : "Returns the file formats Quick Translation accepts through the API, with the file name extensions each is recognized by, and its limits. Requires workspace-level Quick Translation view permission.",
+        "operationId" : "getQuickTranslationFormats",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuickTranslationFormats"
+                }
+              }
+            },
+            "description" : "Formats retrieved successfully.",
+            "headers" : {
+              "ETag" : {
+                "$ref" : "#/components/headers/ETag"
+              },
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "List Quick Translation formats",
+        "tags" : [ "Quick Translations" ]
+      }
+    },
+    "/v2/quick-translations/{quickTranslationId}" : {
+      "get" : {
+        "description" : "Returns the Quick Translation identified by the given ID with its files and translations. Poll it every two seconds while it is QUEUED or PROCESSING. A Quick Translation is visible to the key it is attributed to, or with Quick Translation management permission. Requires workspace-level Quick Translation view permission.",
+        "operationId" : "getQuickTranslation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quickTranslationId",
+          "required" : true,
+          "schema" : {
+            "description" : "Public id composed of the qtr prefix and its UUID.",
+            "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/QuickTranslation"
+                }
+              }
+            },
+            "description" : "Quick Translation retrieved successfully.",
+            "headers" : {
+              "ETag" : {
+                "$ref" : "#/components/headers/ETag"
+              },
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "Quick Translation not found.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Retrieve a Quick Translation",
+        "tags" : [ "Quick Translations" ]
+      }
+    },
+    "/v2/quick-translations/{quickTranslationId}/outputs/{outputId}/content" : {
+      "get" : {
+        "description" : "Redirects (302) to a download link of the translated file that is valid for 10 minutes; request this URL again for a fresh link. The output must have SUCCEEDED. Requires workspace-level Quick Translation view permission and that the key sees the Quick Translation.",
+        "operationId" : "getQuickTranslationOutputContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "quickTranslationId",
+          "required" : true,
+          "schema" : {
+            "description" : "Public id composed of the qtr prefix and its UUID.",
+            "pattern" : "^qtr_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "outputId",
+          "required" : true,
+          "schema" : {
+            "description" : "Public id composed of the qto prefix and its UUID.",
+            "pattern" : "^qto_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "Redirect to the translated file.",
+            "headers" : {
+              "Location" : {
+                "description" : "Download link of the translated file, valid for 10 minutes.",
+                "schema" : {
+                  "format" : "uri",
+                  "type" : "string"
+                },
+                "style" : "simple"
+              },
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "Quick Translation or output not found.",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Error"
+                }
+              }
+            },
+            "description" : "The translated file is not ready (`conflict`).",
+            "headers" : {
+              "RateLimit" : {
+                "$ref" : "#/components/headers/RateLimit"
+              },
+              "RateLimit-Policy" : {
+                "$ref" : "#/components/headers/RateLimit-Policy"
+              }
+            }
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          },
+          "500" : {
+            "$ref" : "#/components/responses/InternalServerError"
+          },
+          "503" : {
+            "$ref" : "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "summary" : "Download a translated file",
+        "tags" : [ "Quick Translations" ]
       }
     },
     "/v2/resources/{resourceId}" : {
@@ -54475,6 +56019,9 @@
   }, {
     "description" : "Pre-translate texts of a branch with the stack's LINA in the background, and follow the runs.",
     "name" : "LINA Executions"
+  }, {
+    "description" : "Translate files with a LINA outside of any project, and read the translations of the workspace's Quick Translation history.",
+    "name" : "Quick Translations"
   }, {
     "description" : "Read the translation engines a LINA can use.",
     "name" : "Linguistic Engines"

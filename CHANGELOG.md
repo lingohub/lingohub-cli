@@ -7,6 +7,25 @@ All notable changes to the LingoHub CLI. Versions follow [semantic versioning](h
 - The MCP server is gone: `lingohub api mcp-serve` no longer exists. AI agents that can run
   commands use the CLI directly (`api operations`, `api mcp-tools --operation`, `api call`).
   `api mcp-tools` stays and still prints operation input schemas offline
+- The bundled API V2 contract matches the deployed API again (253 operations). API V2 is in
+  beta and this sync removes fields:
+  - Quick Translations: `listQuickTranslations`, `getQuickTranslation` and
+    `getQuickTranslationFormats` work with `api call`. The CLI cannot start one yet:
+    `createQuickTranslation` and `estimateQuickTranslation` take several `file` parts, and
+    `api upload` sends one. Nor can it download a translated file:
+    `getQuickTranslationOutputContent` answers with a redirect, which the CLI does not follow
+  - Not translatable is a text status only: segments no longer have `is_not_translatable` and
+    `not_translatable_reason`, and `updateSegment` and `updateSegmentsBulk` no longer accept
+    `is_not_translatable`. The texts of a segment that is not translatable have the status
+    `NOT_TRANSLATABLE`
+  - Automations can check a text's status (`STATUS`, `SOURCE_STATUS` and `PREVIOUS_STATUS`
+    conditions with `status`), react to the `TEXT_STATUS_CHANGED` trigger and use the `IS_URL`
+    and `IS_ONLY_PLACEHOLDERS` match modes
+  - LINA's quality rules have a `script` rule (a translation without a letter of its language's
+    script), a style guide's language rules a `script` setting for languages written in more
+    than one script, and `translateLina` takes up to 50 texts instead of 10
+  - Audit logs name the AI app a change was made through (`ai_app`) and record MCP connections
+    and security changes (target `SECURITY`)
 
 ## 0.3.1 - 2026-11-24
 
