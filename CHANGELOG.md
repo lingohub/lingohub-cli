@@ -13,6 +13,8 @@ All notable changes to the LingoHub CLI. Versions follow [semantic versioning](h
   - Project settings no longer have `comment_languages`. `source_description_mode`,
     `source_labels_and_limits_mode`, `source_status_mode` and `target_status_mode` say what a
     project does with each part of the comments in its files
+  - Glossary term forms no longer have `inherited_by`: each language has its own text, or
+    none. The API refuses a request that still sends the field
   - File names write their placeholders without a percent sign: `{language}` instead of
     `%{locale}`. Requests still accept the old spelling for now
   - Azure DevOps authentications have their own request with an optional `organization`. With

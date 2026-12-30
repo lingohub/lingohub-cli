@@ -1,6 +1,6 @@
 # V2 CLI operation inventory
 
-Backend revision: `3d68fcf3a67535c15c85297a0d5894bf51d52eb5`. This records addressability, not completed workflow tests.
+Backend revision: `0b9b8d4888da9a82a083650c160d970d5822c0e1`. This records addressability, not completed workflow tests.
 
 Named-operation support does not establish a complete workflow; the [workflow cookbook](cookbook.md) shows complete examples. JSON operations support one-request `api call OPERATION --path NAME=VALUE --query NAME=VALUE`; resource commands also cover workspace and stack/project/style-guide CRUD. Multipart operations use `api upload OPERATION --upload PATH --form NAME=VALUE`; completed export artifacts use `api download-export EXPORT_ID --output PATH`, individual entries use `api download-export-entry EXPORT_ID ENTRY_ID --output PATH`, distribution releases use `api download-distribution-release RELEASE_ID --output PATH`; known async resources use `api wait OPERATION --path NAME=VALUE`; dedicated commands for other groups remain pending.
 

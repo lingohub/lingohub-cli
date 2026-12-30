@@ -6855,7 +6855,6 @@
               "form_type" : "FULL_FORM",
               "grammatical_gender" : "FEMININE",
               "grammatical_number" : "SINGULAR",
-              "inherited_by" : [ "de-AT", "de-CH" ],
               "language_code" : "de",
               "match_expression" : "Kasse[n]?",
               "matching" : "AUTOMATIC",
@@ -6919,16 +6918,6 @@
               "type" : "null"
             } ]
           },
-          "inherited_by" : {
-            "description" : "Languages of the glossary without a form of their own that use this form, e.g. `de-AT` and `de-CH` for a `de` form. Only for the preferred form of a translatable term.",
-            "example" : [ "de-AT", "de-CH" ],
-            "items" : {
-              "type" : "string"
-            },
-            "maxItems" : 100,
-            "minItems" : 0,
-            "type" : [ "array", "null" ]
-          },
           "language_code" : {
             "description" : "Language of the form, one of the glossary's languages. Required for a translatable term; must be omitted for an untranslatable one, whose forms have no language.",
             "example" : "de",
@@ -6942,7 +6931,7 @@
             "type" : [ "string", "null" ]
           },
           "matching" : {
-            "description" : "How the form is matched against text. `AUTOMATIC` only for languages that support it (and only if the languages in `inherited_by` do too); left out, it is `AUTOMATIC` where possible and `PREFIX` otherwise, as in the app.",
+            "description" : "How the form is matched against text. `AUTOMATIC` only for languages that support it; left out, it is `AUTOMATIC` where possible and `PREFIX` otherwise, as in the app.",
             "example" : "AUTOMATIC",
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Matching"
@@ -25007,7 +24996,7 @@
             "example" : "ENFORCED"
           },
           "forms" : {
-            "description" : "The term's forms, ordered by language, with the preferred form first. Languages that inherit a form are listed in its `inherited_by`.",
+            "description" : "The term's forms, ordered by language, with the preferred form first.",
             "example" : [ {
               "case_sensitivity" : "SENSITIVE",
               "created_at" : "2025-01-15T10:30:00.123Z",
@@ -25015,7 +25004,6 @@
               "grammatical_gender" : "FEMININE",
               "grammatical_number" : "SINGULAR",
               "id" : "ter_0197c8f2-5a6b-7cde-8f12-3456789abcde",
-              "inherited_by" : [ "de-AT", "de-CH" ],
               "language_code" : "de",
               "match_expression" : null,
               "matching" : "AUTOMATIC",
@@ -25081,7 +25069,6 @@
                 "grammatical_gender" : "FEMININE",
                 "grammatical_number" : "SINGULAR",
                 "id" : "ter_0197c8f2-5a6b-7cde-8f12-3456789abcde",
-                "inherited_by" : [ "de-AT", "de-CH" ],
                 "language_code" : "de",
                 "match_expression" : null,
                 "matching" : "AUTOMATIC",
@@ -25544,14 +25531,6 @@
             "pattern" : "^ter_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
             "type" : "string"
           },
-          "inherited_by" : {
-            "description" : "Languages without a form of their own that use this preferred form, e.g. `de-AT` using the `de` form. Empty for every other form.",
-            "example" : [ "de-AT", "de-CH" ],
-            "items" : {
-              "type" : "string"
-            },
-            "type" : "array"
-          },
           "language_code" : {
             "description" : "Language of the form; null for the forms of an untranslatable term.",
             "example" : "de",
@@ -25604,7 +25583,7 @@
             "example" : "PREFERRED"
           }
         },
-        "required" : [ "case_sensitivity", "created_at", "form_type", "grammatical_gender", "grammatical_number", "id", "inherited_by", "language_code", "match_expression", "matching", "object_type", "part_of_speech", "term_id", "text", "updated_at", "usage_status" ],
+        "required" : [ "case_sensitivity", "created_at", "form_type", "grammatical_gender", "grammatical_number", "id", "language_code", "match_expression", "matching", "object_type", "part_of_speech", "term_id", "text", "updated_at", "usage_status" ],
         "type" : "object"
       },
       "TermFormType" : {
@@ -27190,18 +27169,6 @@
               "type" : "null"
             } ]
           },
-          "inherited_by" : {
-            "description" : "Languages of the glossary without a form of their own that use this form. Replaces the current list; only for the preferred form of a translatable term. A language removed from the list keeps a copy of the form.",
-            "example" : [ "de-AT", "de-CH" ],
-            "items" : {
-              "example" : "de-AT",
-              "maxLength" : 100,
-              "minLength" : 0,
-              "type" : "string"
-            },
-            "maxItems" : 100,
-            "type" : "array"
-          },
           "match_expression" : {
             "description" : "The regular expression a `CUSTOM` matching uses. Null clears it.",
             "example" : "Kasse[n]?",
@@ -27210,7 +27177,7 @@
           },
           "matching" : {
             "$ref" : "#/components/schemas/Matching",
-            "description" : "How the form is matched against text; `AUTOMATIC` only for languages that support it, also the inheriting ones.",
+            "description" : "How the form is matched against text; `AUTOMATIC` only for languages that support it.",
             "example" : "AUTOMATIC"
           },
           "part_of_speech" : {
@@ -35296,7 +35263,7 @@
         "tags" : [ "Terms" ]
       },
       "post" : {
-        "description" : "Creates a term with its forms in the glossary's languages. A language has at most one preferred form, which languages without a form of their own can inherit (`inherited_by`); an untranslatable term's forms have no language. Left-out settings get the same defaults as in the app. Requires workspace-level glossaries management permission.",
+        "description" : "Creates a term with its forms in the glossary's languages. A language has at most one preferred form; an untranslatable term's forms have no language. Left-out settings get the same defaults as in the app. Requires workspace-level glossaries management permission.",
         "operationId" : "createTerm",
         "parameters" : [ {
           "description" : "Unique identifier of the glossary.",
@@ -35411,7 +35378,7 @@
                 }
               }
             },
-            "description" : "A form's language or an inheriting language isn't a supported locale (`enum`) or not a language of the glossary (`not_found`); `AUTOMATIC` matching for a language without it, or another rule of the forms (`not_supported`). `errors` point at the form field.",
+            "description" : "A form's language isn't a supported locale (`enum`) or not a language of the glossary (`not_found`); `AUTOMATIC` matching for a language without it, or another rule of the forms (`not_supported`). `errors` point at the form field.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -54790,7 +54757,7 @@
     },
     "/v2/term-forms/{termFormId}" : {
       "delete" : {
-        "description" : "Deletes a term form; languages that inherit it lose it too. A term keeps at least one form: deleting the last one answers 409, so delete the term instead. This can't be undone. Send the ETag from getTermForm as If-Match to make sure nobody changed it in between. Requires workspace-level glossaries management permission.",
+        "description" : "Deletes a term form. A term keeps at least one form: deleting the last one answers 409, so delete the term instead. This can't be undone. Send the ETag from getTermForm as If-Match to make sure nobody changed it in between. Requires workspace-level glossaries management permission.",
         "operationId" : "deleteTermForm",
         "parameters" : [ {
           "description" : "Unique identifier of the term form.",
@@ -54939,7 +54906,7 @@
         "tags" : [ "Terms" ]
       },
       "patch" : {
-        "description" : "Changes a term form with JSON merge-patch: leaving out a field keeps it, and `null` clears a grammar field or the match expression. The language can't change; add a form in the other language and delete this one. `inherited_by` replaces the list of inheriting languages; a language taken off the list keeps its own copy of the form. A form that other languages inherit must stay preferred. Sending only the current values changes nothing. Send the ETag from getTermForm as If-Match to make sure nobody changed it in between. Requires workspace-level glossaries management permission.",
+        "description" : "Changes a term form with JSON merge-patch: leaving out a field keeps it, and `null` clears a grammar field or the match expression. The language can't change; add a form in the other language and delete this one. Sending only the current values changes nothing. Send the ETag from getTermForm as If-Match to make sure nobody changed it in between. Requires workspace-level glossaries management permission.",
         "operationId" : "updateTermForm",
         "parameters" : [ {
           "description" : "Unique identifier of the term form.",
@@ -55057,7 +55024,7 @@
                 }
               }
             },
-            "description" : "An inheriting language isn't a supported locale (`enum`) or not a language of the glossary (`not_found`); `AUTOMATIC` matching for a language without it, or a form that others inherit stops being preferred (`not_supported`).",
+            "description" : "`AUTOMATIC` matching for a language without it (`not_supported`), or a value that is not valid.",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -55331,7 +55298,7 @@
     },
     "/v2/terms/{termId}/forms" : {
       "post" : {
-        "description" : "Adds a form to the term: its text in another language, or an alternative in a language it already has. A language has at most one preferred form (a second one answers 409), and a language that inherits another language's form can't have its own. Left-out settings get the same defaults as in the app. Requires workspace-level glossaries management permission.",
+        "description" : "Adds a form to the term: its text in another language, or an alternative in a language it already has. A language has at most one preferred form (a second one answers 409). Left-out settings get the same defaults as in the app. Requires workspace-level glossaries management permission.",
         "operationId" : "createTermForm",
         "parameters" : [ {
           "description" : "Unique identifier of the term.",
@@ -55446,7 +55413,7 @@
                 }
               }
             },
-            "description" : "The language or an inheriting language isn't a supported locale (`enum`) or not a language of the glossary (`not_found`); `AUTOMATIC` matching for a language without it, or the language inherits another form (`not_supported`).",
+            "description" : "The language isn't a supported locale (`enum`) or not a language of the glossary (`not_found`), or `AUTOMATIC` matching for a language without it (`not_supported`).",
             "headers" : {
               "RateLimit" : {
                 "$ref" : "#/components/headers/RateLimit"
@@ -57196,7 +57163,7 @@
     "description" : "Manage the workspace's glossaries: the terms LINA uses for translation and the terminology check.",
     "name" : "Glossaries"
   }, {
-    "description" : "Manage the terms of a glossary. Per language, a term has one preferred form and any number of alternatives; a language without forms of its own can inherit another language's preferred form. Untranslatable terms have forms without a language.",
+    "description" : "Manage the terms of a glossary. Per language, a term has one preferred form and any number of alternatives. Untranslatable terms have forms without a language.",
     "name" : "Terms"
   }, {
     "description" : "Manage style guides: the tone, audience and language rules that guide AI translation.",
