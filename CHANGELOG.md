@@ -2,6 +2,34 @@
 
 All notable changes to the LingoHub CLI. Versions follow [semantic versioning](https://semver.org).
 
+## 0.5.0 - 2026-12-31
+
+- The bundled API V2 contract matches the deployed API again (257 operations). API V2 is in
+  beta and this sync changes requests:
+  - A push must say what it pushes: `pushToGit` and every `push<Provider>Integration` need
+    either `is_all_resources=true` or `resource_ids`. The API refuses a push with neither or
+    both, from every CLI version. Scripts that push without a body need
+    `--field is_all_resources=true`
+  - Project settings no longer have `comment_languages`. `source_description_mode`,
+    `source_labels_and_limits_mode`, `source_status_mode` and `target_status_mode` say what a
+    project does with each part of the comments in its files
+  - File names write their placeholders without a percent sign: `{language}` instead of
+    `%{locale}`. Requests still accept the old spelling for now
+  - Azure DevOps authentications have their own request with an optional `organization`. With
+    it, Azure checks the token before it is stored
+- New operations, all through `api call`:
+  - `applyStackAutomations` applies label automations to the existing texts of a stack, and
+    `getAutomationRun` shows how far that is
+  - `setLinaEngineMode` sets who chooses a LINA's engines and settings
+  - `updateProjectCrispHelpdeskIntegration` changes the Crisp Helpdesk integration
+- `is_publish_on_push` says whether a push also publishes the translations (Contentful, Crisp,
+  HubSpot, Storyblok and Zendesk), and `is_publish` overrides it for one push
+- LINAs have `reviewer_linguistic_engine_id`, and LINA's quality rules a `links` and a `numbers`
+  rule
+- Audit logs name the stack (`stack_id`, `stack_name`, also as filters) and record changes of
+  automations and translation workflows
+- New error codes: `workspace_locked` and `webhook_limit_reached`
+
 ## 0.4.0 - 2026-12-15
 
 - The MCP server is gone: `lingohub api mcp-serve` no longer exists. AI agents that can run
