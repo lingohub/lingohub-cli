@@ -1340,7 +1340,7 @@ dependencies = [
 
 [[package]]
 name = "lingohub"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "clap",
  "clap-i18n-richformatter",

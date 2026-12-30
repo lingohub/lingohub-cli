@@ -606,7 +606,7 @@ fn inventory_exposes_all_bundled_operations_and_content_types() {
         .collect();
     assert_eq!(actual, expected);
     assert_eq!(operations.as_array().unwrap().len(), actual.len());
-    assert_eq!(actual.len(), 253);
+    assert_eq!(actual.len(), 257);
     for operation in [
         "getKey",
         "createKey",
@@ -1099,8 +1099,8 @@ fn named_resource_creation_preserves_explicit_template_and_created_location() {
     let branch = "prb_019b76da-c248-7000-8000-000000000001";
     let resource = "rc_019b76da-c248-7000-8000-000000000002";
     let location = format!("/v2/resources/{resource}");
-    let body = json!({"path":"./locales/Grüße/%{locale}.json", "format":"STANDARD_JSON", "language_code_separator":"-"});
-    let created = json!({"object_type":"RESOURCE", "id":resource, "type":"FILE", "path":"./locales/Grüße/%{locale}.json"});
+    let body = json!({"path":"./locales/Grüße/{language}.json", "format":"STANDARD_JSON", "language_code_separator":"-"});
+    let created = json!({"object_type":"RESOURCE", "id":resource, "type":"FILE", "path":"./locales/Grüße/{language}.json"});
     let stub = Stub::new(vec![response(
         "201 Created",
         created.clone(),
@@ -1164,7 +1164,7 @@ fn resource_creation_reports_path_format_and_conflict_errors_without_retry() {
                 "-",
             ],
             Some(
-                "{\"path\":\"%{locale}.json\",\"format\":\"STANDARD_JSON\",\"language_code_separator\":\"-\"}",
+                "{\"path\":\"{language}.json\",\"format\":\"STANDARD_JSON\",\"language_code_separator\":\"-\"}",
             ),
         );
         assert_eq!(out.status.code(), Some(1));
@@ -3930,13 +3930,23 @@ fn git_push_job_and_export_list_preserve_stored_results() {
     )]);
     let out = command(
         &stub.origin,
-        &["--json", "api", "call", "pushToGit", "--path", "branchId=prb_123"],
-        Some("{}"),
+        &[
+            "--json",
+            "api",
+            "call",
+            "pushToGit",
+            "--path",
+            "branchId=prb_123",
+            "--field",
+            "is_all_resources=true",
+        ],
+        None,
     );
     assert_eq!(success(&out), pending);
     let requests = stub.finish();
     assert_eq!(requests.len(), 1);
     assert!(requests[0].starts_with("POST /v2/branches/prb_123/integrations/git/push "));
+    assert_eq!(request_body(&requests[0]), json!({"is_all_resources":true}));
     let listed = json!({"object_type":"LIST","has_more":false,"next_cursor":null,"data":[{"object_type":"EXPORT","id":"reg_123","status":"SUCCEEDED","git_result":{"commit_sha":"confirmed","git_branch":"translations/main"}},{"object_type":"EXPORT","id":"reg_124","status":"SKIPPED","git_result":null}]});
     let stub = Stub::new(vec![response("200 OK", listed.clone(), "")]);
     let out = command(
@@ -3953,6 +3963,55 @@ fn git_push_job_and_export_list_preserve_stored_results() {
     );
     assert_eq!(success(&out), listed);
     assert_eq!(stub.finish().len(), 1);
+}
+
+#[test]
+fn operations_new_in_0_5_0_use_their_routes_and_bodies() {
+    for (operation, id, field, request_line, body) in [
+        (
+            "applyStackAutomations",
+            "stackId=stack_1",
+            Some("rule_keys=[\"rule\"]"),
+            "POST /v2/stacks/stack_1/apply-automations ",
+            json!({"rule_keys":["rule"]}),
+        ),
+        (
+            "getAutomationRun",
+            "automationRunId=run_1",
+            None,
+            "GET /v2/automation-runs/run_1 ",
+            Value::Null,
+        ),
+        (
+            "setLinaEngineMode",
+            "linaId=lina_1",
+            Some("engine_mode=\"CUSTOMER_MANAGED\""),
+            "POST /v2/linas/lina_1/set-engine-mode ",
+            json!({"engine_mode":"CUSTOMER_MANAGED"}),
+        ),
+        (
+            "updateProjectCrispHelpdeskIntegration",
+            "projectId=pr_1",
+            Some("is_publish_on_push=false"),
+            "PATCH /v2/projects/pr_1/integrations/crisp-helpdesk ",
+            json!({"is_publish_on_push":false}),
+        ),
+    ] {
+        let answer = json!({"object_type":"ANSWER"});
+        let stub = Stub::new(vec![response("200 OK", answer.clone(), "")]);
+        let mut args = vec!["--json", "api", "call", operation, "--path", id];
+        if let Some(field) = field {
+            args.extend(["--field", field]);
+        }
+        let out = command(&stub.origin, &args, None);
+        assert_eq!(success(&out), answer, "{operation}");
+        let requests = stub.finish();
+        assert_eq!(requests.len(), 1);
+        assert!(requests[0].starts_with(request_line), "{}", requests[0]);
+        if field.is_some() {
+            assert_eq!(request_body(&requests[0]), body);
+        }
+    }
 }
 
 #[test]
@@ -5444,7 +5503,7 @@ fn project_settings_document(id: &str) -> Value {
     json!({"object_type":"PROJECT_SETTINGS","id":id,
         "export":{"source_statuses":[],"target_statuses":null,"source_empty_content_handling":"KEEP","target_empty_content_handling":"SKIP","is_not_translatable_skipped":true,"html_encoding":"FUTURE_ENCODING"},
         "import":{"is_source_creation_enabled":false,"source_text_update_mode":"FUTURE_MODE","is_source_metadata_update_enabled":true,"is_source_deactivation_enabled":false,"is_target_creation_enabled":true,"target_text_update_mode":"NEVER","is_target_metadata_update_enabled":false,"is_target_deactivation_enabled":true},
-        "format":{"general":{"charset":"FUTURE_CHARSET","file_name_languages":"NONE","is_source_used_when_missing":false,"comment_languages":null,"indentation":0,"is_final_newline_enabled":false},"csv":{"is_import_detection_enabled":false,"key_header":"Schlüssel","description_header":"","delimiter":";","quote":"'","is_status_exported":true},"escape":null,"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"i18next_json":{"version":"FUTURE_VERSION","is_base_plural_exported":true},"xliff":null,"properties":{"plural_separator":""}},
+        "format":{"general":{"charset":"FUTURE_CHARSET","file_name_languages":"NONE","is_source_used_when_missing":false,"source_description_mode":"READ_AND_WRITE","source_labels_and_limits_mode":"READ","source_status_mode":"IGNORE","target_status_mode":"FUTURE_MODE","indentation":0,"is_final_newline_enabled":false},"csv":{"is_import_detection_enabled":false,"key_header":"Schlüssel","description_header":"","delimiter":";","quote":"'","is_status_exported":true},"escape":null,"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"i18next_json":{"version":"FUTURE_VERSION","is_base_plural_exported":true},"xliff":null,"properties":{"plural_separator":""}},
         "keys":{"normalization_strategy":"FORMAT_SPECIFIC"},
         "placeholders":{"definitions":["IOS_PRINTF","DEFAULT_ICU","IOS_PRINTF","FUTURE_PROFILE"],"default_definitions":["DEFAULT_ICU"],"is_default":false},
         "integrations":{"is_removed_language_deletion_enabled":true,"is_removed_resource_deletion_enabled":false}})
@@ -6444,7 +6503,7 @@ fn project_settings_patch_preserves_sections_order_empty_null_and_condition() {
         json!({"keys":{"normalization_strategy":"FORMAT_SPECIFIC"}}),
         json!({"import":{"is_source_creation_enabled":false,"source_text_update_mode":"NEVER","is_source_metadata_update_enabled":false,"is_source_deactivation_enabled":false,"is_target_creation_enabled":true,"target_text_update_mode":"ALWAYS","is_target_metadata_update_enabled":true,"is_target_deactivation_enabled":true}}),
         json!({"export":{"source_statuses":["APPROVED","NEW","APPROVED"],"target_statuses":[],"source_empty_content_handling":"SKIP","target_empty_content_handling":"KEEP","is_not_translatable_skipped":false,"html_encoding":"RAW"}}),
-        json!({"format":{"general":{"charset":"UTF_8","file_name_languages":"ALL","is_source_used_when_missing":false,"comment_languages":"SOURCE","indentation":0,"is_final_newline_enabled":true},"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"xliff":null}}),
+        json!({"format":{"general":{"charset":"UTF_8","file_name_languages":"ALL","is_source_used_when_missing":false,"source_description_mode":"READ","source_labels_and_limits_mode":"READ_AND_WRITE","source_status_mode":"IGNORE","target_status_mode":"IGNORE","indentation":0,"is_final_newline_enabled":true},"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"xliff":null}}),
         json!({"format":null,"integrations":{"is_removed_language_deletion_enabled":false}}),
         json!({}),
     ] {
@@ -6894,7 +6953,7 @@ fn mcp_catalog_is_offline_and_needs_no_credential_or_valid_origin() {
     let out = command("not a URL", &["--api-key", "", "api", "mcp-tools"], None);
     let catalog = success(&out);
     assert_eq!(catalog["selection"], "discovery");
-    assert_eq!(catalog["available_operation_count"], 253);
+    assert_eq!(catalog["available_operation_count"], 257);
     let tools = catalog["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 8);
     assert!(
@@ -6980,7 +7039,7 @@ fn mcp_catalog_accounts_for_all_operations_and_reports_upload_adapters() {
     let catalog = success(&command("not a URL", &["api", "mcp-tools", "--all"], None));
     let tools = catalog["tools"].as_array().unwrap();
     let unsupported = catalog["unsupported"].as_array().unwrap();
-    assert_eq!(tools.len() + unsupported.len(), 253);
+    assert_eq!(tools.len() + unsupported.len(), 257);
     assert_eq!(unsupported.len(), 4);
     for (operation, reason) in [
         ("createImport", "upload/download workflow"),
@@ -9817,6 +9876,23 @@ fn logout_revokes_the_stored_key_and_removes_it() {
         assert_eq!(mode(&home.config()), 0o600);
         assert_eq!(home.entries(), [".lingohub"]);
     }
+}
+
+#[test]
+fn logout_keeps_the_key_when_the_workspace_is_locked() {
+    let config = "FOO=bar\nLINGOHUB_API_KEY=stored-key\n";
+    let home = Home::new(Some(config));
+    let problem = json!({"status":403,"title":"Workspace locked","code":"workspace_locked"});
+    let stub = Stub::new(vec![response("403 Forbidden", problem.clone(), "")]);
+    let out = login_command(&stub.origin, &home, &["logout", "--json"], &[]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&out.stderr).unwrap()["problem"],
+        problem
+    );
+    assert_eq!(stub.finish().len(), 1);
+    assert_eq!(home.read().unwrap(), config);
 }
 
 #[test]

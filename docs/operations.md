@@ -1,6 +1,6 @@
 # V2 CLI operation inventory
 
-Backend revision: `ef00c727ab42a6badf247e4579524cc5735b5925`. This records addressability, not completed workflow tests.
+Backend revision: `0b9b8d4888da9a82a083650c160d970d5822c0e1`. This records addressability, not completed workflow tests.
 
 Named-operation support does not establish a complete workflow; the [workflow cookbook](cookbook.md) shows complete examples. JSON operations support one-request `api call OPERATION --path NAME=VALUE --query NAME=VALUE`; resource commands also cover workspace and stack/project/style-guide CRUD. Multipart operations use `api upload OPERATION --upload PATH --form NAME=VALUE`; completed export artifacts use `api download-export EXPORT_ID --output PATH`, individual entries use `api download-export-entry EXPORT_ID ENTRY_ID --output PATH`, distribution releases use `api download-distribution-release RELEASE_ID --output PATH`; known async resources use `api wait OPERATION --path NAME=VALUE`; dedicated commands for other groups remain pending.
 
@@ -15,6 +15,7 @@ Named-operation support does not establish a complete workflow; the [workflow co
 | `getApiLog` | `GET /v2/api-logs/{apiLogId}` | JSON operation call |
 | `listAuditLogs` | `GET /v2/audit-logs` | JSON operation call |
 | `getAuditLog` | `GET /v2/audit-logs/{auditLogId}` | JSON operation call |
+| `getAutomationRun` | `GET /v2/automation-runs/{automationRunId}` | JSON operation call |
 | `getBackupRestore` | `GET /v2/backup-restores/{backupRestoreId}` | JSON operation call; bounded async wait |
 | `deleteBackup` | `DELETE /v2/backups/{backupId}` | JSON operation call |
 | `getBackup` | `GET /v2/backups/{backupId}` | JSON operation call; bounded async wait |
@@ -130,6 +131,7 @@ Named-operation support does not establish a complete workflow; the [workflow co
 | `updateLinaQualityCheckSettings` | `PATCH /v2/linas/{linaId}/quality-check-settings` | JSON operation call |
 | `createQuickTranslation` | `POST /v2/linas/{linaId}/quick-translations` | Pending multi-file upload |
 | `estimateQuickTranslation` | `POST /v2/linas/{linaId}/quick-translations/estimate` | Pending multi-file upload |
+| `setLinaEngineMode` | `POST /v2/linas/{linaId}/set-engine-mode` | JSON operation call |
 | `translateLina` | `POST /v2/linas/{linaId}/translate` | JSON operation call |
 | `listLinguisticEngines` | `GET /v2/linguistic-engines` | JSON operation call |
 | `getLinguisticEngine` | `GET /v2/linguistic-engines/{linguisticEngineId}` | JSON operation call |
@@ -161,6 +163,7 @@ Named-operation support does not establish a complete workflow; the [workflow co
 | `pushContentfulIntegration` | `POST /v2/projects/{projectId}/integrations/contentful/push` | JSON operation call |
 | `syncContentfulIntegration` | `POST /v2/projects/{projectId}/integrations/contentful/sync` | JSON operation call |
 | `getProjectCrispHelpdeskIntegration` | `GET /v2/projects/{projectId}/integrations/crisp-helpdesk` | JSON operation call |
+| `updateProjectCrispHelpdeskIntegration` | `PATCH /v2/projects/{projectId}/integrations/crisp-helpdesk` | JSON operation call |
 | `pullCrispHelpdeskIntegration` | `POST /v2/projects/{projectId}/integrations/crisp-helpdesk/pull` | JSON operation call |
 | `pushCrispHelpdeskIntegration` | `POST /v2/projects/{projectId}/integrations/crisp-helpdesk/push` | JSON operation call |
 | `syncCrispHelpdeskIntegration` | `POST /v2/projects/{projectId}/integrations/crisp-helpdesk/sync` | JSON operation call |
@@ -212,6 +215,7 @@ Named-operation support does not establish a complete workflow; the [workflow co
 | `deleteStack` | `DELETE /v2/stacks/{stackId}` | JSON operation call |
 | `getStack` | `GET /v2/stacks/{stackId}` | JSON operation call |
 | `updateStack` | `PATCH /v2/stacks/{stackId}` | JSON operation call |
+| `applyStackAutomations` | `POST /v2/stacks/{stackId}/apply-automations` | JSON operation call |
 | `getStackAutomationSettings` | `GET /v2/stacks/{stackId}/automation-settings` | JSON operation call |
 | `setStackAutomationSettings` | `PUT /v2/stacks/{stackId}/automation-settings` | JSON operation call |
 | `listStackLanguages` | `GET /v2/stacks/{stackId}/languages` | JSON operation call |

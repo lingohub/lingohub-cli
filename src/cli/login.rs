@@ -510,7 +510,12 @@ pub async fn logout(cli: &Cli, key_override: Option<KeyOverride>) -> Result<(), 
     {
         Ok(_) => Revocation::Revoked,
         Err(Error::Api { status: 401, .. }) => Revocation::AlreadyInvalid,
-        Err(Error::Api { status: 403, .. }) => Revocation::WorkspaceManaged,
+        // Other refusals, such as `workspace_locked`, leave the key valid: it must stay stored.
+        Err(Error::Api {
+            status: 403,
+            ref problem,
+            ..
+        }) if problem["code"] == "insufficient_permissions" => Revocation::WorkspaceManaged,
         Err(error) => return Err(error),
     };
     // Read again: the file may have changed while the request ran. A key stored meanwhile (by
