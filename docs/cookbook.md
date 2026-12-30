@@ -130,6 +130,10 @@ lingohub api call updateProjectGitIntegration --path projectId=pr_UUID \
   --file git-patch.json --if-match '"INTEGRATION_ETAG"' --json
 lingohub api call syncStoryblokIntegration --path projectId=pr_UUID \
   --field is_import_new_resources=true --json
+lingohub api call pushToGit --path branchId=prb_UUID \
+  --field is_all_resources=true --json
+lingohub api call pushStoryblokIntegration --path projectId=pr_UUID \
+  --field 'resource_ids=["rc_UUID"]' --field is_publish=false --json
 ```
 
 Stored provider credentials are integration authentications. Every Git and content
@@ -140,9 +144,15 @@ resource: read it with `getProject<Provider>Integration` and change it with
 `updateProject<Provider>Integration`, a JSON merge-patch. For Git the patch can name
 the connection, `sync` (schedules), `push` and `selection` (branching and filters);
 content providers take `path_filters`, HubSpot also `enabled_content_types`.
+Contentful, Crisp, HubSpot, Storyblok and Zendesk have `is_publish_on_push`, which says
+whether a push also publishes the translations.
 Selection changes have side effects such as starting imports or removing branches;
 read the operation description first. `sync<Provider>Integration`,
 `pull<Provider>Integration` and `push<Provider>Integration` start jobs explicitly.
+
+A push names what it pushes: send either `is_all_resources=true` or `resource_ids`. The API
+refuses a push with neither or both. `is_publish` overrides `is_publish_on_push` for one push
+to a content platform; Git and Stripo do not have it.
 
 GitHub setup uses the existing app installation link and subsequent connection
 discovery. Other providers retain existing credential setup. A dedicated browser

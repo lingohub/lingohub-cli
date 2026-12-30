@@ -606,7 +606,7 @@ fn inventory_exposes_all_bundled_operations_and_content_types() {
         .collect();
     assert_eq!(actual, expected);
     assert_eq!(operations.as_array().unwrap().len(), actual.len());
-    assert_eq!(actual.len(), 253);
+    assert_eq!(actual.len(), 257);
     for operation in [
         "getKey",
         "createKey",
@@ -1099,8 +1099,8 @@ fn named_resource_creation_preserves_explicit_template_and_created_location() {
     let branch = "prb_019b76da-c248-7000-8000-000000000001";
     let resource = "rc_019b76da-c248-7000-8000-000000000002";
     let location = format!("/v2/resources/{resource}");
-    let body = json!({"path":"./locales/Grüße/%{locale}.json", "format":"STANDARD_JSON", "language_code_separator":"-"});
-    let created = json!({"object_type":"RESOURCE", "id":resource, "type":"FILE", "path":"./locales/Grüße/%{locale}.json"});
+    let body = json!({"path":"./locales/Grüße/{language}.json", "format":"STANDARD_JSON", "language_code_separator":"-"});
+    let created = json!({"object_type":"RESOURCE", "id":resource, "type":"FILE", "path":"./locales/Grüße/{language}.json"});
     let stub = Stub::new(vec![response(
         "201 Created",
         created.clone(),
@@ -1164,7 +1164,7 @@ fn resource_creation_reports_path_format_and_conflict_errors_without_retry() {
                 "-",
             ],
             Some(
-                "{\"path\":\"%{locale}.json\",\"format\":\"STANDARD_JSON\",\"language_code_separator\":\"-\"}",
+                "{\"path\":\"{language}.json\",\"format\":\"STANDARD_JSON\",\"language_code_separator\":\"-\"}",
             ),
         );
         assert_eq!(out.status.code(), Some(1));
@@ -5444,7 +5444,7 @@ fn project_settings_document(id: &str) -> Value {
     json!({"object_type":"PROJECT_SETTINGS","id":id,
         "export":{"source_statuses":[],"target_statuses":null,"source_empty_content_handling":"KEEP","target_empty_content_handling":"SKIP","is_not_translatable_skipped":true,"html_encoding":"FUTURE_ENCODING"},
         "import":{"is_source_creation_enabled":false,"source_text_update_mode":"FUTURE_MODE","is_source_metadata_update_enabled":true,"is_source_deactivation_enabled":false,"is_target_creation_enabled":true,"target_text_update_mode":"NEVER","is_target_metadata_update_enabled":false,"is_target_deactivation_enabled":true},
-        "format":{"general":{"charset":"FUTURE_CHARSET","file_name_languages":"NONE","is_source_used_when_missing":false,"comment_languages":null,"indentation":0,"is_final_newline_enabled":false},"csv":{"is_import_detection_enabled":false,"key_header":"Schlüssel","description_header":"","delimiter":";","quote":"'","is_status_exported":true},"escape":null,"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"i18next_json":{"version":"FUTURE_VERSION","is_base_plural_exported":true},"xliff":null,"properties":{"plural_separator":""}},
+        "format":{"general":{"charset":"FUTURE_CHARSET","file_name_languages":"NONE","is_source_used_when_missing":false,"source_description_mode":"READ_AND_WRITE","source_labels_and_limits_mode":"READ","source_status_mode":"IGNORE","target_status_mode":"FUTURE_MODE","indentation":0,"is_final_newline_enabled":false},"csv":{"is_import_detection_enabled":false,"key_header":"Schlüssel","description_header":"","delimiter":";","quote":"'","is_status_exported":true},"escape":null,"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"i18next_json":{"version":"FUTURE_VERSION","is_base_plural_exported":true},"xliff":null,"properties":{"plural_separator":""}},
         "keys":{"normalization_strategy":"FORMAT_SPECIFIC"},
         "placeholders":{"definitions":["IOS_PRINTF","DEFAULT_ICU","IOS_PRINTF","FUTURE_PROFILE"],"default_definitions":["DEFAULT_ICU"],"is_default":false},
         "integrations":{"is_removed_language_deletion_enabled":true,"is_removed_resource_deletion_enabled":false}})
@@ -6444,7 +6444,7 @@ fn project_settings_patch_preserves_sections_order_empty_null_and_condition() {
         json!({"keys":{"normalization_strategy":"FORMAT_SPECIFIC"}}),
         json!({"import":{"is_source_creation_enabled":false,"source_text_update_mode":"NEVER","is_source_metadata_update_enabled":false,"is_source_deactivation_enabled":false,"is_target_creation_enabled":true,"target_text_update_mode":"ALWAYS","is_target_metadata_update_enabled":true,"is_target_deactivation_enabled":true}}),
         json!({"export":{"source_statuses":["APPROVED","NEW","APPROVED"],"target_statuses":[],"source_empty_content_handling":"SKIP","target_empty_content_handling":"KEEP","is_not_translatable_skipped":false,"html_encoding":"RAW"}}),
-        json!({"format":{"general":{"charset":"UTF_8","file_name_languages":"ALL","is_source_used_when_missing":false,"comment_languages":"SOURCE","indentation":0,"is_final_newline_enabled":true},"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"xliff":null}}),
+        json!({"format":{"general":{"charset":"UTF_8","file_name_languages":"ALL","is_source_used_when_missing":false,"source_description_mode":"READ","source_labels_and_limits_mode":"READ_AND_WRITE","source_status_mode":"IGNORE","target_status_mode":"IGNORE","indentation":0,"is_final_newline_enabled":true},"json":{"is_array_indentation_enabled":true,"is_plural_order_alphabetical":false},"xliff":null}}),
         json!({"format":null,"integrations":{"is_removed_language_deletion_enabled":false}}),
         json!({}),
     ] {
@@ -6894,7 +6894,7 @@ fn mcp_catalog_is_offline_and_needs_no_credential_or_valid_origin() {
     let out = command("not a URL", &["--api-key", "", "api", "mcp-tools"], None);
     let catalog = success(&out);
     assert_eq!(catalog["selection"], "discovery");
-    assert_eq!(catalog["available_operation_count"], 253);
+    assert_eq!(catalog["available_operation_count"], 257);
     let tools = catalog["tools"].as_array().unwrap();
     assert_eq!(tools.len(), 8);
     assert!(
@@ -6980,7 +6980,7 @@ fn mcp_catalog_accounts_for_all_operations_and_reports_upload_adapters() {
     let catalog = success(&command("not a URL", &["api", "mcp-tools", "--all"], None));
     let tools = catalog["tools"].as_array().unwrap();
     let unsupported = catalog["unsupported"].as_array().unwrap();
-    assert_eq!(tools.len() + unsupported.len(), 253);
+    assert_eq!(tools.len() + unsupported.len(), 257);
     assert_eq!(unsupported.len(), 4);
     for (operation, reason) in [
         ("createImport", "upload/download workflow"),
