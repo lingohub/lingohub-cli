@@ -143,9 +143,11 @@ Provider discovery runs through a stored authentication. An integration is one
 resource: read it with `getProject<Provider>Integration` and change it with
 `updateProject<Provider>Integration`, a JSON merge-patch. For Git the patch can name
 the connection, `sync` (schedules), `push` and `selection` (branching and filters);
-content providers take `path_filters`, HubSpot also `enabled_content_types`.
-Contentful, Crisp, HubSpot, Storyblok and Zendesk have `is_publish_on_push`, which says
-whether a push also publishes the translations.
+content providers take `path_filters`, HubSpot also `enabled_content_types`. Crisp has no
+`path_filters`, because it always syncs the whole help desk. Contentful, Crisp, HubSpot,
+Storyblok and Zendesk have `is_publish_on_push`, which says whether a push also publishes the
+translations. In Crisp and Zendesk it only decides about new article translations: a
+translation that is already live changes right away, also with `false`.
 Selection changes have side effects such as starting imports or removing branches;
 read the operation description first. `sync<Provider>Integration`,
 `pull<Provider>Integration` and `push<Provider>Integration` start jobs explicitly.

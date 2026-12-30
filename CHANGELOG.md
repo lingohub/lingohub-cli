@@ -23,12 +23,17 @@ All notable changes to the LingoHub CLI. Versions follow [semantic versioning](h
   - `setLinaEngineMode` sets who chooses a LINA's engines and settings
   - `updateProjectCrispHelpdeskIntegration` changes the Crisp Helpdesk integration
 - `is_publish_on_push` says whether a push also publishes the translations (Contentful, Crisp,
-  HubSpot, Storyblok and Zendesk), and `is_publish` overrides it for one push
+  HubSpot, Storyblok and Zendesk), and `is_publish` overrides it for one push. In Crisp and
+  Zendesk it only decides about new article translations: a translation that is already live
+  changes right away, also with `false`
 - LINAs have `reviewer_linguistic_engine_id`, and LINA's quality rules a `links` and a `numbers`
   rule
 - Audit logs name the stack (`stack_id`, `stack_name`, also as filters) and record changes of
   automations and translation workflows
 - New error codes: `workspace_locked` and `webhook_limit_reached`
+- Fixed: `lingohub logout` keeps the stored key when the workspace is locked. It removed the
+  key and said that the workspace manages it, although the key works again once the workspace
+  is unlocked
 
 ## 0.4.0 - 2026-12-15
 

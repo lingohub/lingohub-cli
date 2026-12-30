@@ -3930,13 +3930,23 @@ fn git_push_job_and_export_list_preserve_stored_results() {
     )]);
     let out = command(
         &stub.origin,
-        &["--json", "api", "call", "pushToGit", "--path", "branchId=prb_123"],
-        Some("{}"),
+        &[
+            "--json",
+            "api",
+            "call",
+            "pushToGit",
+            "--path",
+            "branchId=prb_123",
+            "--field",
+            "is_all_resources=true",
+        ],
+        None,
     );
     assert_eq!(success(&out), pending);
     let requests = stub.finish();
     assert_eq!(requests.len(), 1);
     assert!(requests[0].starts_with("POST /v2/branches/prb_123/integrations/git/push "));
+    assert_eq!(request_body(&requests[0]), json!({"is_all_resources":true}));
     let listed = json!({"object_type":"LIST","has_more":false,"next_cursor":null,"data":[{"object_type":"EXPORT","id":"reg_123","status":"SUCCEEDED","git_result":{"commit_sha":"confirmed","git_branch":"translations/main"}},{"object_type":"EXPORT","id":"reg_124","status":"SKIPPED","git_result":null}]});
     let stub = Stub::new(vec![response("200 OK", listed.clone(), "")]);
     let out = command(
@@ -3953,6 +3963,55 @@ fn git_push_job_and_export_list_preserve_stored_results() {
     );
     assert_eq!(success(&out), listed);
     assert_eq!(stub.finish().len(), 1);
+}
+
+#[test]
+fn operations_new_in_0_5_0_use_their_routes_and_bodies() {
+    for (operation, id, field, request_line, body) in [
+        (
+            "applyStackAutomations",
+            "stackId=stack_1",
+            Some("rule_keys=[\"rule\"]"),
+            "POST /v2/stacks/stack_1/apply-automations ",
+            json!({"rule_keys":["rule"]}),
+        ),
+        (
+            "getAutomationRun",
+            "automationRunId=run_1",
+            None,
+            "GET /v2/automation-runs/run_1 ",
+            Value::Null,
+        ),
+        (
+            "setLinaEngineMode",
+            "linaId=lina_1",
+            Some("engine_mode=\"CUSTOMER_MANAGED\""),
+            "POST /v2/linas/lina_1/set-engine-mode ",
+            json!({"engine_mode":"CUSTOMER_MANAGED"}),
+        ),
+        (
+            "updateProjectCrispHelpdeskIntegration",
+            "projectId=pr_1",
+            Some("is_publish_on_push=false"),
+            "PATCH /v2/projects/pr_1/integrations/crisp-helpdesk ",
+            json!({"is_publish_on_push":false}),
+        ),
+    ] {
+        let answer = json!({"object_type":"ANSWER"});
+        let stub = Stub::new(vec![response("200 OK", answer.clone(), "")]);
+        let mut args = vec!["--json", "api", "call", operation, "--path", id];
+        if let Some(field) = field {
+            args.extend(["--field", field]);
+        }
+        let out = command(&stub.origin, &args, None);
+        assert_eq!(success(&out), answer, "{operation}");
+        let requests = stub.finish();
+        assert_eq!(requests.len(), 1);
+        assert!(requests[0].starts_with(request_line), "{}", requests[0]);
+        if field.is_some() {
+            assert_eq!(request_body(&requests[0]), body);
+        }
+    }
 }
 
 #[test]
@@ -9817,6 +9876,23 @@ fn logout_revokes_the_stored_key_and_removes_it() {
         assert_eq!(mode(&home.config()), 0o600);
         assert_eq!(home.entries(), [".lingohub"]);
     }
+}
+
+#[test]
+fn logout_keeps_the_key_when_the_workspace_is_locked() {
+    let config = "FOO=bar\nLINGOHUB_API_KEY=stored-key\n";
+    let home = Home::new(Some(config));
+    let problem = json!({"status":403,"title":"Workspace locked","code":"workspace_locked"});
+    let stub = Stub::new(vec![response("403 Forbidden", problem.clone(), "")]);
+    let out = login_command(&stub.origin, &home, &["logout", "--json"], &[]);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&out.stderr).unwrap()["problem"],
+        problem
+    );
+    assert_eq!(stub.finish().len(), 1);
+    assert_eq!(home.read().unwrap(), config);
 }
 
 #[test]
