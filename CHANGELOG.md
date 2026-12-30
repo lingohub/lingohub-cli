@@ -2,7 +2,7 @@
 
 All notable changes to the LingoHub CLI. Versions follow [semantic versioning](https://semver.org).
 
-## 0.5.0 - 2026-12-31
+## 0.5.0 - 2026-12-30
 
 - The bundled API V2 contract matches the deployed API again (257 operations). API V2 is in
   beta and this sync changes requests:
